@@ -17,6 +17,10 @@ var speedFactor := 1.0
 var damageFactor := 1.0
 # Seconds, for behaviors that need it
 var chaseTime := 0.0
+# The state that was last shown over its head, and when each was, in ms
+var markedState := EnemyState.IDLE
+var markTimes := {}
+const MARK_PAUSE = 3000
 @onready var touchingTarget = false
 
 enum EnemyState {IDLE, CHASING, TRACKING}
@@ -90,13 +94,32 @@ func _death():
 
 	_destroy()
 
+func get_head_position() -> Vector2:
+	return global_position + Vector2(0, 1.0 - type.texture.get_height())
+
+# Shows a mark when it notices or loses the player
+func _update_mark():
+	if _state == markedState or health <= 0.0:
+		return
+	markedState = _state
+	# Not over and over when the player keeps slipping in and out of sight
+	var now := Time.get_ticks_msec()
+	if now - markTimes.get(_state, -MARK_PAUSE) < MARK_PAUSE:
+		return
+	markTimes[_state] = now
+	var mark: String = {
+		EnemyState.TRACKING: "show_scent",
+		EnemyState.CHASING: "show_sight",
+		EnemyState.IDLE: "show_lost",
+	}[_state]
+	get_tree().call_group("floating_text", mark, self)
+
 func takeDamage(amount):
 	# Already dying, another hit would drop the loot again
 	if health <= 0.0:
 		return
 	health -= amount
-	get_tree().call_group("damage_numbers", "show_damage", amount,
-		global_position + Vector2(0, 1.0 - type.texture.get_height()))
+	get_tree().call_group("floating_text", "show_damage", amount, get_head_position())
 	$Sprite2D.set_material(currentMaterial)
 	if health <= 0.0:
 		_death()
@@ -266,6 +289,8 @@ func _seekTarget():
 			elif Time.get_ticks_msec() - lastSeen > 3000:
 				_state = EnemyState.IDLE
 		
+	_update_mark()
+
 	var seek_time := SEEK_TIME_AROUND if going_around else SEEK_TIME
 	if seekTimer.wait_time != seek_time:
 		seekTimer.start(seek_time)
