@@ -3,14 +3,14 @@ extends Node2D
 var timer: Timer
 var timerTicks : int = 0
 
-@export var text_dump_path: NodePath
+@export var time_label_path: NodePath
 @export var player_path: NodePath
-var textDump: Node
+var timeLabel: Node
 var player: Node
 signal scene_finished
 
 func _timeout():
-	textDump.setText(tr("Time"), "%02d:%02d" % [int(timerTicks / 60.0), timerTicks % 60])
+	timeLabel.text = "%s: %02d:%02d" % [tr("Time"), int(timerTicks / 60.0), timerTicks % 60]
 	timerTicks += 1
 
 func _player_dead():
@@ -19,7 +19,7 @@ func _player_dead():
 func _ready():
 #	TranslationServer.set_locale("fi")
 
-	textDump = get_node(text_dump_path)
+	timeLabel = get_node(time_label_path)
 	
 	timer = Timer.new()
 	timer.autostart = true

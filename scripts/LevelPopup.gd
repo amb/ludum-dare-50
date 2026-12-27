@@ -1,5 +1,8 @@
 extends PanelContainer
 
+# Screen pixels per art pixel, the same as the camera zoom
+const PIXEL_SIZE = 2
+
 var powerups = {}
 #var mutex
 @export var mod_manager_path: NodePath
@@ -17,6 +20,11 @@ func _button_press(foo):
 	modManager.powerupMod(foo)
 	get_tree().call_group("run_recorder", "upgrade_chosen", offered.duplicate(), foo)
 	_deactivate()
+
+func _get_big_icon(icon: Texture2D) -> Texture2D:
+	var texture := ImageTexture.create_from_image(icon.get_image())
+	texture.set_size_override(Vector2i(icon.get_size()) * PIXEL_SIZE)
+	return texture
 
 func activate():
 #	mutex.lock()
@@ -37,7 +45,7 @@ func activate():
 		var new_button = Button.new()
 		vbox_container.add_child(new_button)
 		new_button.text = mods[m]
-		new_button.icon = modManager.mods[m].icon
+		new_button.icon = _get_big_icon(modManager.mods[m].icon)
 		new_button.name = m
 		new_button.connect("pressed", Callable(self, "_button_press").bind(m))
 #		total_height += new_button.size.y

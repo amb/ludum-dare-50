@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://beluups4vh0hh" path="res://assets/hp_bar_under.png" id="1"]
 [ext_resource type="Script" uid="uid://bdysjmepdyooa" path="res://scripts/LevelPopup.gd" id="2"]
-[ext_resource type="Script" uid="uid://dxau6d32krtwm" path="res://scripts/RandomTextContainer.gd" id="3"]
+[ext_resource type="Script" uid="uid://dxau6d32krtwm" path="res://scripts/UpgradeIcons.gd" id="3"]
 [ext_resource type="Script" uid="uid://bdjsijkf7i32" path="res://scripts/SimpleSpawner.gd" id="4"]
 [ext_resource type="Script" uid="uid://bamabji2wgb05" path="res://scripts/Player.gd" id="5"]
 [ext_resource type="Script" uid="uid://dqblubiu3mjk7" path="res://scripts/ButtonGenerate.gd" id="6"]
@@ -21,6 +21,7 @@
 [ext_resource type="TileSet" uid="uid://dne1to0pihfgp" path="res://assets/map_tileset.tres" id="20"]
 [ext_resource type="Script" uid="uid://ciliikueteid4" path="res://scripts/WeaponDrops.gd" id="21"]
 [ext_resource type="Script" uid="uid://c11g6qp6gmqlh" path="res://scripts/WeaponsBar.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/PixelLabel.gd" id="24"]
 [ext_resource type="Texture2D" uid="uid://bqcm7k3kba46a" path="res://assets/frame16.png" id="23"]
 
 [sub_resource type="StyleBoxFlat" id="exp_bar_back"]
@@ -28,10 +29,10 @@ bg_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="exp_bar_fill"]
 bg_color = Color(0.35686275, 0.43137255, 0.88235295, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 border_color = Color(0, 0, 0, 1)
 
 [sub_resource type="Shader" id="87"]
@@ -153,7 +154,7 @@ radius = 24.0
 
 [node name="Root" type="Node2D" unique_id=841936182]
 script = ExtResource("11")
-text_dump_path = NodePath("CanvasLayer/Control/PanelContainer/RandomTextContainer")
+time_label_path = NodePath("CanvasLayer/Control/ExpBar/Time")
 player_path = NodePath("Node2D/Player")
 
 [node name="ModManager" type="Node2D" parent="." unique_id=93720600]
@@ -198,7 +199,8 @@ collision_mask = 241
 script = ExtResource("5")
 path_finder_path = NodePath("PathFinder")
 mod_manager_path = NodePath("../../ModManager")
-text_dump_path = NodePath("../../CanvasLayer/Control/PanelContainer/RandomTextContainer")
+level_label_path = NodePath("../../CanvasLayer/Control/ExpBar/Level")
+upgrade_icons_path = NodePath("../../CanvasLayer/Control/UpgradeIcons")
 exp_bar_path = NodePath("../../CanvasLayer/Control/ExpBar")
 level_up_panel_path = NodePath("../../CanvasLayer/Control/CenterContainer/LevelUpBox")
 hp_bar_path = NodePath("PlayerHPbar")
@@ -339,33 +341,53 @@ mod_manager_path = NodePath("../../../../ModManager")
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Control/CenterContainer/LevelUpBox" unique_id=360235636]
 layout_mode = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="CanvasLayer/Control" unique_id=476178637]
-self_modulate = Color(1, 1, 1, 0)
-layout_mode = 0
-offset_left = 8.0
-offset_top = 16.0
-offset_right = 22.0
-offset_bottom = 30.0
-
-[node name="RandomTextContainer" type="VBoxContainer" parent="CanvasLayer/Control/PanelContainer" unique_id=224022841]
-custom_minimum_size = Vector2(50, 14)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-script = ExtResource("3")
-
 [node name="ExpBar" type="ProgressBar" parent="CanvasLayer/Control"]
-custom_minimum_size = Vector2(0, 12)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 12.0
+offset_bottom = 20.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("exp_bar_back")
 theme_override_styles/fill = SubResource("exp_bar_fill")
 step = 0.0
 show_percentage = false
+
+[node name="Level" type="Control" parent="CanvasLayer/Control/ExpBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("24")
+
+[node name="Time" type="Control" parent="CanvasLayer/Control/ExpBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("24")
+text = "Time: 00:00"
+align_right = true
+
+[node name="UpgradeIcons" type="HBoxContainer" parent="CanvasLayer/Control"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 28.0
+offset_right = 8.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("3")
 
 [node name="WeaponsBar" type="PanelContainer" parent="CanvasLayer/Control" unique_id=306029110]
 self_modulate = Color(1, 1, 1, 0)

@@ -19,7 +19,8 @@ var updateTimer: Timer
 
 @export var path_finder_path: NodePath
 @export var mod_manager_path: NodePath
-@export var text_dump_path: NodePath
+@export var level_label_path: NodePath
+@export var upgrade_icons_path: NodePath
 @export var level_up_panel_path: NodePath
 @export var hp_bar_path: NodePath
 @export var exp_bar_path: NodePath
@@ -29,7 +30,8 @@ var updateTimer: Timer
 var pathFinder: Node
 var modManager: Node
 var mapSource: Node
-var textDump: Node
+var levelLabel: Node
+var upgradeIcons: Node
 var levelUpPanel: Node
 var hpBar: TextureProgressBar
 var expBar: ProgressBar
@@ -57,13 +59,13 @@ func get_input():
 		movementVector *= 0.5
 
 func _update_hp():
-#	textDump.setText("Health", health)
 	hpBar.value = max(stats.health, 0.0) * 100.0 / stats.maxHealth
 
 func _ready():
 	stats = stats_resource.runtime_copy()
 	pathFinder = get_node(path_finder_path)
-	textDump = get_node(text_dump_path)
+	levelLabel = get_node(level_label_path)
+	upgradeIcons = get_node(upgrade_icons_path)
 	levelUpPanel = get_node(level_up_panel_path)
 	hpBar = get_node(hp_bar_path) as TextureProgressBar
 	expBar = get_node(exp_bar_path) as ProgressBar
@@ -77,8 +79,7 @@ func _ready():
 	add_child(updateTimer)
 	
 	_update_hp()
-	# Before the time, which shows up under it
-	textDump.setText(tr("Level"), stats.level)
+	_update_level()
 	
 	addWeapon(starting_weapon)
 
@@ -143,17 +144,20 @@ func takeDamage(amount, _direction, playsound=true, by := ""):
 				damage_audio.play()
 			_update_hp()
 
+func _update_level():
+	levelLabel.text = "%s: %d" % [tr("Level"), stats.level]
+
 func _levelup():
 	stats.level += 1
 	get_tree().call_group("run_recorder", "level_reached", stats.level)
 	stats.levelCap += 10
-	textDump.setText(tr("Level"), stats.level)
+	_update_level()
 	levelUpPanel.activate()
 	await levelUpPanel.panelFinished
 	
 	# After pause return here
 	for i in modManager.getActivatedMods():
-		textDump.setIcon(i[0], i[1].icon, i[1].get_bonus_text())
+		upgradeIcons.set_upgrade(i[0], i[1].icon, i[1].get_bonus_text())
 		
 	var mods = modManager.mods
 		
