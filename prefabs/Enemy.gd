@@ -90,6 +90,8 @@ func takeDamage(amount):
 	if health <= 0.0:
 		return
 	health -= amount
+	get_tree().call_group("damage_numbers", "show_damage", amount,
+		global_position + Vector2(0, 1.0 - type.texture.get_height()))
 	$Sprite2D.set_material(currentMaterial)
 	if health <= 0.0:
 		_death()

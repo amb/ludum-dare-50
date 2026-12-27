@@ -6,6 +6,7 @@
 [ext_resource type="TileSet" path="res://assets/map_tileset.tres" id="4"]
 [ext_resource type="PackedScene" path="res://prefabs/Enemy.tscn" id="5"]
 [ext_resource type="Resource" path="res://resources/enemies/overworld_spawns.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/DamageNumbers.gd" id="7"]
 
 [node name="Root" instance=ExtResource("1")]
 
@@ -33,3 +34,7 @@ map_source_path = NodePath("../../MapGenerator")
 [node name="PathFinder" parent="Node2D/Player"]
 djkTilesPaths = [NodePath("../../../Tiles Ground"), NodePath("../../Tiles Blocking"), NodePath("../../Tiles Objects")]
 around_obstacles = true
+
+[node name="DamageNumbers" type="Node2D" parent="."]
+z_index = 100
+script = ExtResource("7")

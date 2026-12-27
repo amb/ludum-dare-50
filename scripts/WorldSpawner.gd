@@ -8,6 +8,9 @@ extends "res://scripts/SimpleSpawner.gd"
 @export var shortest_interval := 0.25
 @export var max_enemies := 40
 @export var more_enemies_per_minute := 20
+## Extra health for every minute survived, as a share of the type's own health.
+## Only for new enemies.
+@export var health_growth := 0.1
 
 # In tiles from the player. The view reaches 16 x 10 tiles.
 const VIEW = Vector2i(18, 12)
@@ -64,4 +67,5 @@ func _spawn_group(spawn: EnemySpawn, count: int, center: Vector2i, offset: Vecto
 		enemy.position = Vector2(cells[i % cells.size()]) * 16.0 + Vector2(8, 8)
 		get_parent().add_child(enemy)
 		enemy.setAIDifficulty(minute)
+		enemy.health *= 1.0 + health_growth * minute
 		enemy.setTarget(tracking)
