@@ -1,13 +1,12 @@
 # Survivor Island
 
-Ludum Dare 50 entry built with Godot 4.6.
+Ludum Dare 50 entry built with Godot 4.7.
 
 ## Project Structure
 
 | Directory    | Purpose                           |
 |--------------|-----------------------------------|
 | `.pi/`       | Pi coding agent extensions & skills (godot_check, godot_test, godot_scene_info) |
-| `scenes/`    | `.tscn` scene files               |
 | `scripts/`   | `.gd` GDScript files              |
 | `levels/`    | Level scenes                      |
 | `prefabs/`   | Reusable scene components         |
@@ -16,7 +15,9 @@ Ludum Dare 50 entry built with Godot 4.6.
 | `audio/`     | Music and sound effects           |
 | `addons/`    | Godot plugins                     |
 | `weapons/`   | Weapon scenes and scripts         |
-| `resources/` | Resource files                    |
+| `mods/`      | Level-up upgrade definitions      |
+| `resources/` | Player stats and enemy difficulty |
+| `tests/`     | Headless gameplay tests           |
 | `locale/`    | Localization / translation files  |
 
 Main scene: `global/SceneChanger.tscn`
@@ -46,7 +47,22 @@ The pi-godot extension source lives at [`~/Code/godot/agent/`](../agent/).
 The delivery plan and package manifest are maintained there.  
 Edits to the `.pi/` directory here should be mirrored back to that source project.
 
+## Tests
+
+A few quick checks that tiles, movement, water and level-ups still behave like the
+original Godot 3 game. No window is opened:
+
+```bash
+./test.sh
+```
+
+## Exporting
+
+`run.sh` builds and starts the Linux version, `deploy.sh` builds Linux and Web and pushes
+them to itch.io with `butler`. Both need the export templates for your Godot version
+(Editor → Manage Export Templates).
+
 ## Requirements
 
-- Godot 4.6+ on PATH (`brew install godot` or download from [godotengine.org](https://godotengine.org))
+- Godot 4.7+ on PATH (`brew install godot` or download from [godotengine.org](https://godotengine.org))
 - pi coding agent (npm package `@earendil-works/pi-coding-agent`)

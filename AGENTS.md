@@ -1,3 +1,5 @@
 - Use godot_warnings instead of godot, if it launches a window and needs user interaction
 - **`README.md`** — Project entry point. Start here for project structure and tool overview.
 - **`.pi/`** — Contains pi coding agent extensions (`extensions/godot/`) and skills (`skills/godot/SKILL.md`). Tools: `godot_check`, `godot_test`, `godot_scene_info`, `godot_warnings`.
+- Don't change gameplay behavior without explicit permission from the user. This includes refactors and "modernizing". The original Godot 3 version (commit `0f4b9ea`) is the reference for how the game should work.
+- Run `./test.sh` after changing scripts, scenes or resources. It is headless and takes a few seconds.
