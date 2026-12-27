@@ -7,9 +7,11 @@ extends Node2D
 	preload("res://mods/speed.tres"),
 	preload("res://mods/pickup.tres"),
 	preload("res://mods/health.tres"),
+	preload("res://mods/projectiles.tres"),
 ]
 
 var mods: Dictionary = {}
+var hasProjectileWeapon := false
 
 func _ready():
 	mods.clear()
@@ -20,6 +22,8 @@ func _ready():
 func _get_mods_keys_with_levelups() -> Array:
 	var res := []
 	for k in mods.keys():
+		if mods[k].needs_projectile_weapon and not hasProjectileWeapon:
+			continue
 		if mods[k].can_level_up():
 			res.append(k)
 	return res

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://napkcmhbcqxq" path="res://weapons/WeaponData.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://6noo0d5m2jo4" path="res://weapons/textures/missile.png" id="2"]
 [ext_resource type="Script" uid="uid://btw2vmh24fk5w" path="res://weapons/WeaponDamageData.gd" id="3"]
+[ext_resource type="Script" uid="uid://dbbebxhm0yfw8" path="res://weapons/MissileWeapon.gd" id="4"]
 
 [sub_resource type="Resource" id="WeaponDamageData_missile"]
 script = ExtResource("3")
@@ -11,8 +12,12 @@ add = 5
 
 [resource]
 script = ExtResource("1")
+behavior = ExtResource("4")
 collision_radius = 4.0
 texture = ExtResource("2")
-lifetime = 10.0
+tracking = true
+velocity = 160.0
+lifetime = 3.0
+uses_projectiles = true
 targeting = "area_nearest"
 damage = SubResource("WeaponDamageData_missile")

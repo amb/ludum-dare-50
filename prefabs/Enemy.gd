@@ -40,7 +40,11 @@ func _death():
 	$CollisionShape2D.set_deferred("disabled", true)
 	
 	# Spawn loots
-	var ni = lootDrop.instantiate()
+	var ni = null
+	if is_instance_valid(attackTarget):
+		ni = attackTarget.weaponDrops.roll(attackTarget, global_position)
+	if ni == null:
+		ni = lootDrop.instantiate()
 	ni.position.x = global_position.x
 	ni.position.y = global_position.y
 	get_parent().call_deferred("add_child", ni)

@@ -1,6 +1,9 @@
 class_name WeaponData
 extends Resource
 
+## Script for weapons that work differently from the area attack in Weapon.gd
+@export var behavior: Script
+
 @export var use_instant := true
 @export var use_timer := false
 @export var timer_delay := 1.0
@@ -10,6 +13,10 @@ extends Resource
 @export var initial_scale := 1.0
 
 @export var texture: Texture2D
+## 16x16 or smaller, for the weapons bar and pickups. Uses the texture when empty.
+@export var icon: Texture2D
+## Shader for the weapon's sprites
+@export var material: ShaderMaterial
 @export var opacity := 1.0
 @export var ground_sprite := false
 
@@ -17,6 +24,10 @@ extends Resource
 @export var split_on_strike := 0
 @export var velocity := 1.0
 @export var lifetime := -1.0
+## Gets more projectiles from the "More projectiles" upgrade
+@export var uses_projectiles := false
+@export var attack_range := 200.0
+@export var orbit_radius := 55.0
 
 @export var attached := false
 @export var activate_on_detach := false
@@ -25,6 +36,13 @@ extends Resource
 @export var spawner := false
 
 @export var damage: Resource
+
+func get_icon() -> Texture2D:
+	return icon if icon else texture
+
+func hit(enemy: RigidBody2D, direction: Vector2) -> void:
+	enemy.takeDamage(damage.low + randi() % damage.add)
+	enemy.apply_central_impulse(direction.normalized() * damage.knockback * 100.0)
 
 func runtime_copy():
 	var copy = duplicate(true)

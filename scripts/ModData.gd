@@ -8,6 +8,8 @@ extends Resource
 @export var level := 0
 @export var max_level := 1
 @export var value := 1.0
+## Only offered when the player has a weapon that fires projectiles
+@export var needs_projectile_weapon := false
 
 func runtime_copy():
 	return duplicate(true)

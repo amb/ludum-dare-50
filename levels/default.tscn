@@ -20,6 +20,9 @@
 [ext_resource type="Script" uid="uid://chqmvu3bmfq0a" path="res://scripts/PathFinder.gd" id="18"]
 [ext_resource type="Texture2D" uid="uid://rhgtp3414i4h" path="res://assets/water_tile.png" id="19"]
 [ext_resource type="TileSet" uid="uid://dne1to0pihfgp" path="res://assets/map_tileset.tres" id="20"]
+[ext_resource type="Script" uid="uid://ciliikueteid4" path="res://scripts/WeaponDrops.gd" id="21"]
+[ext_resource type="Script" uid="uid://c11g6qp6gmqlh" path="res://scripts/WeaponsBar.gd" id="22"]
+[ext_resource type="Texture2D" uid="uid://bqcm7k3kba46a" path="res://assets/frame16.png" id="23"]
 
 [sub_resource type="Shader" id="87"]
 code = "shader_type canvas_item;
@@ -191,6 +194,10 @@ text_dump_path = NodePath("../../CanvasLayer/Control/PanelContainer/RandomTextCo
 level_up_panel_path = NodePath("../../CanvasLayer/Control/CenterContainer/LevelUpBox")
 hp_bar_path = NodePath("PlayerHPbar")
 map_source_path = NodePath("../../MapGenerator")
+weapons_bar_path = NodePath("../../CanvasLayer/Control/WeaponsBar")
+
+[node name="WeaponDrops" type="Node" parent="Node2D/Player" unique_id=1628278292]
+script = ExtResource("21")
 
 [node name="PathFinder" type="Node2D" parent="Node2D/Player" unique_id=244427804]
 script = ExtResource("18")
@@ -348,6 +355,7 @@ offset_top = -72.0
 offset_bottom = -40.0
 scale = Vector2(2, 2)
 size_flags_vertical = 4
+script = ExtResource("22")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/Control/WeaponsBar" unique_id=550706268]
 layout_mode = 2
@@ -356,46 +364,54 @@ theme_override_constants/separation = 2
 
 [node name="WeaponSlot1frame" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer" unique_id=1256370838]
 layout_mode = 2
+texture = ExtResource("23")
+stretch_mode = 2
 
 [node name="WeaponSlot1icon" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer/WeaponSlot1frame" unique_id=2075731517]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
-offset_right = 33.0
-offset_bottom = 33.0
-scale = Vector2(0.5, 0.5)
+offset_right = 17.0
+offset_bottom = 17.0
+stretch_mode = 3
 
 [node name="WeaponSlot2frame" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer" unique_id=1704643089]
 layout_mode = 2
+texture = ExtResource("23")
+stretch_mode = 2
 
 [node name="WeaponSlot2icon" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer/WeaponSlot2frame" unique_id=476912643]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
-offset_right = 33.0
-offset_bottom = 33.0
-scale = Vector2(0.5, 0.5)
+offset_right = 17.0
+offset_bottom = 17.0
+stretch_mode = 3
 
 [node name="TextureRect3frame" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer" unique_id=462909286]
 layout_mode = 2
+texture = ExtResource("23")
+stretch_mode = 2
 
 [node name="WeaponSlot3icon" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer/TextureRect3frame" unique_id=1501819652]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
-offset_right = 33.0
-offset_bottom = 33.0
-scale = Vector2(0.5, 0.5)
+offset_right = 17.0
+offset_bottom = 17.0
+stretch_mode = 3
 
 [node name="TextureRect4frame" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer" unique_id=745281940]
 layout_mode = 2
+texture = ExtResource("23")
+stretch_mode = 2
 
 [node name="WeaponSlot4icon" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer/TextureRect4frame" unique_id=1151040230]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
-offset_right = 33.0
-offset_bottom = 33.0
-scale = Vector2(0.5, 0.5)
+offset_right = 17.0
+offset_bottom = 17.0
+stretch_mode = 3
 
 [connection signal="pressed" from="CanvasLayer/Control/HBoxContainer/Panel2/VBoxContainer/Generate" to="CanvasLayer/Control/HBoxContainer/Panel2/VBoxContainer/Generate" method="_on_Generate_pressed"]

@@ -5,12 +5,14 @@ var movementVector : Vector2 = Vector2.ZERO
 @onready var entityAvatar: Sprite2D = $Hero
 @onready var damage_audio: AudioStreamPlayer2D = $DamageAS
 @onready var die_audio: AudioStreamPlayer2D = $DieAS
+@onready var weaponDrops: Node = $WeaponDrops
 @onready var gem_pickup: RemoteTransform2D = $GemPickup
 
 @export var stats_resource: Resource = preload("res://resources/player_stats.tres")
 var stats: Resource
 
 var weapons = []
+var weaponNames: Array[String] = []
 
 @onready var inWater = false
 var updateTimer: Timer
@@ -21,6 +23,7 @@ var updateTimer: Timer
 @export var level_up_panel_path: NodePath
 @export var hp_bar_path: NodePath
 @export var map_source_path: NodePath
+@export var weapons_bar_path: NodePath
 var pathFinder: Node
 var modManager: Node
 var mapSource: Node
@@ -71,8 +74,26 @@ func _ready():
 	
 	_update_hp()
 	
-	weapons.append(AssetLoader.spawnWeapon("garlic", self))
-	add_child(weapons[-1])
+	addWeapon("garlic")
+
+func hasWeapon(weapon_name: String) -> bool:
+	return weaponNames.has(weapon_name)
+
+func addWeapon(weapon_name: String):
+	if hasWeapon(weapon_name):
+		return
+	var weapon = AssetLoader.spawnWeapon(weapon_name, self)
+	weaponNames.append(weapon_name)
+	weapons.append(weapon)
+	add_child(weapon)
+	weapon.applyMods(modManager.mods)
+	if weapon.weapon.uses_projectiles:
+		modManager.hasProjectileWeapon = true
+	# The bar gets ready after the player when the level starts
+	_update_weapons_bar.call_deferred()
+
+func _update_weapons_bar():
+	get_node(weapons_bar_path).showIcons(weapons.map(func(w): return w.weapon.get_icon()))
 
 func _updateTick():
 	# This is to fix the occasional bug where running into

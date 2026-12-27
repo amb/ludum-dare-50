@@ -41,6 +41,7 @@ func _activate():
 	if weapon.texture:
 		sprite = Sprite2D.new()
 		sprite.set_texture(weapon.texture)
+		sprite.material = weapon.material
 		scale.x = weapon.initial_scale
 		scale.y = weapon.initial_scale
 		if weapon.ground_sprite:

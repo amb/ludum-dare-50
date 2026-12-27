@@ -1,25 +1,18 @@
-[gd_resource type="Resource" script_class="EnemyDifficultyTable" format=3]
+[gd_resource type="Resource" script_class="EnemyDifficultyTable" format=3 uid="uid://cj66qdnlodko0"]
 
-[ext_resource type="Script" path="res://scripts/EnemyDifficultyTable.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/EnemyDifficulty.gd" id="2"]
+[ext_resource type="Script" uid="uid://dlh8ltstel64s" path="res://scripts/EnemyDifficultyTable.gd" id="1"]
+[ext_resource type="Script" uid="uid://dlfprpn3btqdu" path="res://scripts/EnemyDifficulty.gd" id="2"]
 
 [sub_resource type="Resource" id="level_0"]
 resource_name = "Minute 0"
 script = ExtResource("2")
-tracking = 0
-aggro = 15
-speed = 80.0
-predict = 0.0
-start_state = 0
 
 [sub_resource type="Resource" id="level_1"]
 resource_name = "Minute 1"
 script = ExtResource("2")
 tracking = 5
-aggro = 15
 speed = 90.0
 predict = 0.4
-start_state = 0
 
 [sub_resource type="Resource" id="level_2"]
 resource_name = "Minute 2"
@@ -28,7 +21,6 @@ tracking = 10
 aggro = 20
 speed = 100.0
 predict = 0.8
-start_state = 0
 
 [sub_resource type="Resource" id="level_3"]
 resource_name = "Minute 3"

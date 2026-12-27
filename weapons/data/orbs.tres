@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://cs2jfnro7kk6n"]
+
+[ext_resource type="Script" uid="uid://napkcmhbcqxq" path="res://weapons/WeaponData.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bfjpmxjd16v5e" path="res://weapons/textures/orb.png" id="2"]
+[ext_resource type="Script" uid="uid://btw2vmh24fk5w" path="res://weapons/WeaponDamageData.gd" id="3"]
+[ext_resource type="Script" uid="uid://mp2v0ck64ols" path="res://weapons/OrbWeapon.gd" id="4"]
+
+[sub_resource type="Resource" id="WeaponDamageData_orbs"]
+script = ExtResource("3")
+low = 6
+add = 3
+knockback = 0.5
+
+[resource]
+script = ExtResource("1")
+behavior = ExtResource("4")
+timer_delay = 2.0
+collision_radius = 4.0
+texture = ExtResource("2")
+uses_projectiles = true
+attached = true
+damage = SubResource("WeaponDamageData_orbs")

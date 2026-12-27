@@ -3,6 +3,11 @@
 [ext_resource type="Script" uid="uid://napkcmhbcqxq" path="res://weapons/WeaponData.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bgoe3soam728t" path="res://weapons/textures/white_circle_32.png" id="2"]
 [ext_resource type="Script" uid="uid://btw2vmh24fk5w" path="res://weapons/WeaponDamageData.gd" id="3"]
+[ext_resource type="Texture2D" uid="uid://bqhaf7cdrjip7" path="res://weapons/textures/area_icon.png" id="4"]
+[ext_resource type="Shader" path="res://weapons/shaders/area_circle.gdshader" id="5"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_area"]
+shader = ExtResource("5")
 
 [sub_resource type="Resource" id="WeaponDamageData_garlic"]
 script = ExtResource("3")
@@ -15,6 +20,8 @@ script = ExtResource("1")
 use_timer = true
 initial_scale = 2.0
 texture = ExtResource("2")
+icon = ExtResource("4")
+material = SubResource("ShaderMaterial_area")
 opacity = 0.2
 ground_sprite = true
 attached = true
