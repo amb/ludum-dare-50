@@ -12,6 +12,11 @@ var hasScent := false
 var swarm := []
 # Where it wants to go, before the type's behavior adjusts it
 var wantedVector := Vector2.ZERO
+# Set by behaviors
+var speedFactor := 1.0
+var damageFactor := 1.0
+# Seconds, for behaviors that need it
+var chaseTime := 0.0
 @onready var touchingTarget = false
 
 enum EnemyState {IDLE, CHASING, TRACKING}
@@ -122,11 +127,11 @@ func _ready():
 	add_child(attackTick)
 
 	if type.behavior:
-		var steerTimer := Timer.new()
-		steerTimer.autostart = true
-		steerTimer.wait_time = type.behavior.interval
-		steerTimer.timeout.connect(_steer)
-		add_child(steerTimer)
+		var behaviorTimer := Timer.new()
+		behaviorTimer.autostart = true
+		behaviorTimer.wait_time = type.behavior.interval
+		behaviorTimer.timeout.connect(_behavior_tick)
+		add_child(behaviorTimer)
 #
 	self.visible = true
 		
@@ -144,11 +149,19 @@ func multiplyDifficulty(mm):
 func _attackTick():
 	if touchingTarget and is_instance_valid(attackTarget):
 		var direction = attackTarget.global_position - global_position
-		attackTarget.takeDamage(type.damage, direction)
+		attackTarget.takeDamage(type.damage * damageFactor, direction)
 		attackTick.start(0)
 	
 func _exit_tree():
 	swarm.erase(self)
+
+# Seeing the player, or following by smell
+func is_after_player() -> bool:
+	return is_instance_valid(attackTarget) and _state != EnemyState.IDLE
+
+func _behavior_tick():
+	type.behavior.tick(self)
+	_steer()
 
 func _steer():
 	if wantedVector != Vector2.ZERO:
@@ -158,7 +171,7 @@ func _seekTarget():
 	if type.behavior:
 		movementVector = wantedVector
 	# Terminal speed is movementForce / linear_damp
-	var totalForce = movementForce * mass
+	var totalForce = movementForce * mass * speedFactor
 	
 	if not is_instance_valid(attackTarget):
 		attackTarget = null

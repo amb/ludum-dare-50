@@ -18,7 +18,7 @@ extends Resource
 ## How quickly it gets up to speed and turns. Doesn't change top speed.
 @export var agility := 2.0
 
-## Adjusts how it moves, like flocking. Goes straight where it wants when empty.
+## Special behavior, like flocking or rage. Goes straight where it wants when empty.
 @export var behavior: EnemyBehavior
 
 @export_group("Senses")
