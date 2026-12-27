@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/Shadows.gd" id="9"]
 [ext_resource type="TileSet" path="res://assets/shadow_tileset.tres" id="10"]
 [ext_resource type="Script" path="res://scripts/RunRecorder.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/TownItems.gd" id="12"]
 
 [node name="Root" instance=ExtResource("1")]
 
@@ -89,3 +90,9 @@ entities_path = NodePath("../../Node2D")
 
 [node name="RunRecorder" type="Node" parent="."]
 script = ExtResource("11")
+
+[node name="TownItems" type="Node" parent="."]
+script = ExtResource("12")
+map_source_path = NodePath("../MapGenerator")
+mod_manager_path = NodePath("../ModManager")
+entities_path = NodePath("../Node2D")

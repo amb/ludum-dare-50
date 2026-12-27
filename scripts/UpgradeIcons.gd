@@ -6,9 +6,10 @@ const UpgradeIcon = preload("res://scripts/UpgradeIcon.gd")
 # Upgrade id -> its icon
 var icons := {}
 
-func set_upgrade(id: String, icon: Texture2D, text: String) -> void:
-	if not icons.has(id):
-		icons[id] = UpgradeIcon.new()
-		icons[id].icon = icon
-		add_child(icons[id])
-	icons[id].text = text
+func set_upgrade(mod: ModData) -> void:
+	if not icons.has(mod.id):
+		icons[mod.id] = UpgradeIcon.new()
+		icons[mod.id].icon = mod.icon
+		add_child(icons[mod.id])
+	icons[mod.id].rank = "%d/%d" % [mod.level, mod.max_level]
+	icons[mod.id].bonus = mod.get_bonus_text()

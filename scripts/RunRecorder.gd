@@ -15,6 +15,7 @@ var level := 1
 # Weapon name -> numbers
 var weapons := {}
 var upgrades := []
+var townItems := []
 var enemyKills := {}
 var damageTaken := {}
 var startedAt := ""
@@ -57,6 +58,9 @@ func level_reached(new_level: int) -> void:
 func upgrade_chosen(offered: Array, chosen: String) -> void:
 	upgrades.append({
 		time = snappedf(time, 0.1), level = level, offered = offered, chosen = chosen})
+
+func max_level_raised(upgrade: String, amount: int) -> void:
+	townItems.append({time = snappedf(time, 0.1), upgrade = upgrade, max_levels = amount})
 
 func player_died() -> void:
 	_end("death")
@@ -102,6 +106,7 @@ func _get_report() -> Dictionary:
 		total_damage = snappedf(total, 0.1),
 		weapons = weapon_report,
 		upgrades = upgrades,
+		town_items = townItems,
 		enemies_killed = enemyKills,
 		damage_taken = taken,
 	}

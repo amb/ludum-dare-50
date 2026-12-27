@@ -86,6 +86,11 @@ func _ready():
 func hasWeapon(weapon_name: String) -> bool:
 	return weaponNames.has(weapon_name)
 
+func raiseMaxLevel(upgrade: String, amount: int):
+	modManager.raise_max_level(upgrade, amount)
+	_update_upgrade_icons()
+	get_tree().call_group("run_recorder", "max_level_raised", upgrade, amount)
+
 func addWeapon(weapon_name: String):
 	if hasWeapon(weapon_name):
 		return
@@ -147,6 +152,10 @@ func takeDamage(amount, _direction, playsound=true, by := ""):
 func _update_level():
 	levelLabel.text = "%s: %d" % [tr("Level"), stats.level]
 
+func _update_upgrade_icons():
+	for i in modManager.getActivatedMods():
+		upgradeIcons.set_upgrade(i[1])
+
 func _levelup():
 	stats.level += 1
 	get_tree().call_group("run_recorder", "level_reached", stats.level)
@@ -156,8 +165,7 @@ func _levelup():
 	await levelUpPanel.panelFinished
 	
 	# After pause return here
-	for i in modManager.getActivatedMods():
-		upgradeIcons.set_upgrade(i[0], i[1].icon, i[1].get_bonus_text())
+	_update_upgrade_icons()
 		
 	var mods = modManager.mods
 		
@@ -181,7 +189,7 @@ func _levelup():
 
 
 func addExperience(amount):
-	stats.experience += amount
+	stats.experience += amount * modManager.mods.experience.value
 	if stats.experience > stats.levelCap:
 		stats.experience -= stats.levelCap
 		_levelup()

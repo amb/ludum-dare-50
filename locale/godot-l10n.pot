@@ -77,6 +77,10 @@ msgstr ""
 msgid "More projectiles"
 msgstr ""
 
+#: mods/experience.tres
+msgid "More experience"
+msgstr ""
+
 #: mods/range.tres
 msgid "Increase range"
 msgstr ""

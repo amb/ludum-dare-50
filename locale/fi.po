@@ -79,6 +79,10 @@ msgstr "Nopeampi tahti"
 msgid "More projectiles"
 msgstr "Lisää ammuksia"
 
+#: mods/experience.tres
+msgid "More experience"
+msgstr "Lisää kokemusta"
+
 #: mods/range.tres
 msgid "Increase range"
 msgstr "Pidempi kantama"

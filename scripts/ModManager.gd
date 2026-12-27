@@ -9,6 +9,7 @@ extends Node2D
 	preload("res://mods/health.tres"),
 	preload("res://mods/projectiles.tres"),
 	preload("res://mods/range.tres"),
+	preload("res://mods/experience.tres"),
 ]
 
 var mods: Dictionary = {}
@@ -55,5 +56,8 @@ func getActiveModsDict():
 			res[k] = mods[k]
 	return res
 	
+func raise_max_level(mod_name: String, amount: int) -> void:
+	mods[mod_name].max_level += amount
+
 func powerupMod(mod_name):
 	mods[mod_name].powerup()

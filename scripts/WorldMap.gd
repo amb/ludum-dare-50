@@ -65,6 +65,8 @@ var rng := RandomNumberGenerator.new()
 
 # Town centers. The player starts in the first one, at 0, 0.
 var towns: Array[Vector2i] = []
+# Town center -> the rooms in its houses, without the walls
+var rooms := {}
 # Vector2i -> [source id, atlas coords], for trees, rocks and plants
 var objects := {}
 # Vector2i -> true, cells where nothing may grow
@@ -157,6 +159,7 @@ func _generate_world() -> void:
 	blockingGrid = _make_grid(NOTHING)
 	objects.clear()
 	roads.clear()
+	rooms.clear()
 	_make_terrain()
 	_place_towns()
 	_connect_towns()
@@ -268,17 +271,17 @@ func _build_town(town: Vector2i) -> void:
 			if Vector2(x, y).length() < 4.5:
 				_pave(town + Vector2i(x, y))
 
-	var houses := 0
+	rooms[town] = []
 	var wanted := rng.randi_range(5, 8)
 	for attempt in 300:
-		if houses >= wanted:
+		if rooms[town].size() >= wanted:
 			break
 		var size := Vector2i(rng.randi_range(5, 9), rng.randi_range(5, 7))
 		var spot := Vector2i(
 			rng.randi_range(-town_radius, town_radius - size.x),
 			rng.randi_range(-town_radius, town_radius - size.y))
 		if _try_build_house(town, Rect2i(spot, size)):
-			houses += 1
+			rooms[town].append(Rect2i(town + spot, size).grow(-1))
 
 func _is_free_for_house(town: Vector2i, area: Rect2i) -> bool:
 	for x in range(area.position.x, area.end.x):
