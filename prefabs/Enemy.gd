@@ -86,6 +86,9 @@ func _death():
 	_destroy()
 
 func takeDamage(amount):
+	# Already dying, another hit would drop the loot again
+	if health <= 0.0:
+		return
 	health -= amount
 	$Sprite2D.set_material(currentMaterial)
 	if health <= 0.0:
