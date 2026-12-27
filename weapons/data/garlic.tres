@@ -4,16 +4,16 @@
 [ext_resource type="Texture2D" uid="uid://bgoe3soam728t" path="res://weapons/textures/white_circle_32.png" id="2"]
 [ext_resource type="Script" uid="uid://btw2vmh24fk5w" path="res://weapons/WeaponDamageData.gd" id="3"]
 [ext_resource type="Texture2D" uid="uid://bqhaf7cdrjip7" path="res://weapons/textures/area_icon.png" id="4"]
-[ext_resource type="Shader" path="res://weapons/shaders/area_circle.gdshader" id="5"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_area"]
-shader = ExtResource("5")
+[ext_resource type="Shader" uid="uid://c3buitqrq7dbi" path="res://weapons/shaders/area_circle.gdshader" id="5"]
 
 [sub_resource type="Resource" id="WeaponDamageData_garlic"]
 script = ExtResource("3")
 low = 3
 add = 3
 knockback = 0.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_area"]
+shader = ExtResource("5")
 
 [resource]
 script = ExtResource("1")

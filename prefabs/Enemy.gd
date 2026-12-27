@@ -23,6 +23,11 @@ var attackOnBodyEnter : bool = true
 
 const TERRAIN_ID = 2
 
+# How far ahead to look for trees and such, and how often to steer around them
+const LOOK_AHEAD = 6 * 16.0
+const SEEK_TIME = 0.497
+const SEEK_TIME_AROUND = 0.15
+
 @export var lootDrop: PackedScene
 
 var currentMaterial
@@ -75,7 +80,7 @@ func setTarget(target):
 func _ready():
 	seekTimer = Timer.new()
 	seekTimer.autostart = true
-	seekTimer.wait_time = 0.497
+	seekTimer.wait_time = SEEK_TIME
 	seekTimer.connect("timeout", Callable(self, "_seekTarget"))
 	add_child(seekTimer)
 	
@@ -124,6 +129,7 @@ func _seekTarget():
 	var player_in_sight = not result
 	# TODO: magic numbers
 	var tracking_distance = 99 - pathFinder.get_grid_value(pos)
+	var going_around := false
 	
 	match _state:
 		EnemyState.IDLE:
@@ -138,7 +144,12 @@ func _seekTarget():
 				
 		EnemyState.TRACKING:
 			# Some tiles don't have full 100% filled collisions, which is why the minus
-			var nextMove = pathFinder.find_move(Vector2(pos.x, pos.y-3.0))
+			var nextMove
+			if pathFinder.around_obstacles:
+				nextMove = pathFinder.find_way_around(pos)
+				going_around = true
+			else:
+				nextMove = pathFinder.find_move(Vector2(pos.x, pos.y-3.0))
 			if nextMove != Vector2.ZERO:
 				movementVector = nextMove * totalForce
 			
@@ -172,7 +183,13 @@ func _seekTarget():
 					intersectTrajectory += ldif
 				
 				diff = intersectTrajectory - global_position
-				movementVector = diff.normalized() * totalForce
+				var move: Vector2 = diff.normalized()
+				if pathFinder.around_obstacles and not pathFinder.is_way_clear(pos, pos + diff.limit_length(LOOK_AHEAD)):
+					var way: Vector2 = pathFinder.find_way_around(pos)
+					if way != Vector2.ZERO:
+						move = way
+						going_around = true
+				movementVector = move * totalForce
 				lastSeen = Time.get_ticks_msec()
 				
 			elif tracking_distance < _tracking_range:
@@ -181,6 +198,10 @@ func _seekTarget():
 			elif Time.get_ticks_msec() - lastSeen > 3000:
 				_state = EnemyState.IDLE
 		
+	var seek_time := SEEK_TIME_AROUND if going_around else SEEK_TIME
+	if seekTimer.wait_time != seek_time:
+		seekTimer.start(seek_time)
+
 	$Sprite2D.flip_h = movementVector.x < 0
 
 func _destroy():

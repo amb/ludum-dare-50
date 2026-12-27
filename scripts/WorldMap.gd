@@ -1,0 +1,430 @@
+extends "res://scripts/MapGenerator.gd"
+# A world of terrain, forests, roads and towns that wraps around at the edges.
+#
+# The map data is generated once and repeats forever in every direction. Tiles,
+# and the collisions that come with them, are only painted in chunks near the
+# player, so the player never has to be moved at the map edge.
+
+const WORLD_SIZE = 256
+const TILE = 16
+const WORLD_PIXELS = WORLD_SIZE * TILE
+
+const CHUNK = 16
+# Chunks kept around the one the player is in. Reaches at least 32 tiles.
+const LOAD_RADIUS = 2
+const UNLOAD_RADIUS = 3
+
+const NOTHING = -1
+const WATER = 0
+const DIRT = 1
+const GRASS = 2
+const FLOOR = 4
+const WALL = 5
+const ROAD = 8
+
+const OBSTACLE_SOURCE = 6
+const PLANT_SOURCE = 7
+
+const SMALL_TREE = Vector2i(0, 0)
+const PINE = Vector2i(1, 0)
+const BIG_TREES = [Vector2i(2, 0), Vector2i(4, 0)]
+const ROCKS = [Vector2i(6, 0), Vector2i(7, 0)]
+const GRASS_TUFTS = [Vector2i(6, 1), Vector2i(7, 1)]
+const FLOWERS = [Vector2i(6, 2), Vector2i(7, 2)]
+const MUSHROOM = Vector2i(6, 3)
+
+@export var tiles_objects_path: NodePath
+@export var player_path: NodePath
+## 0 makes a different world every time
+@export var world_seed := 0
+@export var town_count := 7
+@export var town_radius := 14
+## Roads on top of the ones needed to reach every town. Makes loops and crossings.
+@export var extra_roads := 4
+@export_range(0.0, 1.0) var water_amount := 0.14
+@export_range(0.0, 1.0) var grass_amount := 0.6
+@export_range(0.0, 1.0) var forest_amount := 0.3
+
+var tilesObjects: TileMapLayer
+var player: Node2D
+var rng := RandomNumberGenerator.new()
+
+# Town centers. The player starts in the first one, at 0, 0.
+var towns: Array[Vector2i] = []
+# Vector2i -> [source id, atlas coords], for trees, rocks and plants
+var objects := {}
+# Vector2i -> true, cells where nothing may grow
+var roads := {}
+
+# Chunk -> true. Chunk coordinates go on forever, they don't wrap.
+var paintedChunks := {}
+var chunkQueue: Array[Vector2i] = []
+var playerChunk := Vector2i(1 << 20, 0)
+
+func _ready():
+	mapSize = WORLD_SIZE
+	mapHalfSize = WORLD_SIZE / 2
+	tilesBase = get_node(tiles_base_path)
+	tilesGround = get_node(tiles_ground_path)
+	tilesBlocking = get_node(tiles_blocking_path)
+	tilesObjects = get_node(tiles_objects_path)
+	player = get_node(player_path)
+	_build_autotile_variants()
+
+	rng.seed = world_seed if world_seed != 0 else randi()
+	_generate_world()
+
+	_queue_chunks()
+	while not chunkQueue.is_empty():
+		_paint_chunk(chunkQueue.pop_front())
+
+	mapUpdateTick = Timer.new()
+	mapUpdateTick.autostart = true
+	mapUpdateTick.wait_time = 0.5
+	mapUpdateTick.timeout.connect(_wrap_entities)
+	add_child(mapUpdateTick)
+
+# --- Wrapping ---
+
+func wrap_cell(cell: Vector2i) -> Vector2i:
+	return Vector2i(posmod(cell.x, WORLD_SIZE), posmod(cell.y, WORLD_SIZE))
+
+# Shortest way from one cell to another, going over the edge when that is closer
+func wrapped_delta(from: Vector2i, to: Vector2i) -> Vector2i:
+	var half := Vector2i(WORLD_SIZE / 2, WORLD_SIZE / 2)
+	return wrap_cell(to - from + half) - half
+
+func global_to_cell(pos: Vector2) -> Vector2i:
+	return Vector2i((pos / TILE).floor())
+
+func _get_grid_cell(grid: Array, x, y) -> int:
+	return grid[posmod(x, WORLD_SIZE)][posmod(y, WORLD_SIZE)]
+
+func _set_grid_cell(grid: Array, x, y, tile_id: int) -> void:
+	grid[posmod(x, WORLD_SIZE)][posmod(y, WORLD_SIZE)] = tile_id
+
+# Things left behind show up again when the player has gone around the world.
+# They get moved while they are half a world away, so it is never visible.
+func _wrap_entities() -> void:
+	if not is_instance_valid(player):
+		return
+	for entity in player.get_parent().get_children():
+		if entity is Area2D:
+			var diff: Vector2 = entity.global_position - player.global_position
+			var shift := (diff / WORLD_PIXELS).round() * WORLD_PIXELS
+			if shift != Vector2.ZERO:
+				entity.global_position -= shift
+
+# --- Questions about the map ---
+
+func is_water_at_global_position(pos: Vector2) -> bool:
+	var cell := global_to_cell(pos)
+	return _get_grid_cell(groundGrid, cell.x, cell.y) == WATER
+
+func is_open_cell(cell: Vector2i) -> bool:
+	if _get_grid_cell(blockingGrid, cell.x, cell.y) != NOTHING:
+		return false
+	var object = objects.get(wrap_cell(cell))
+	if object != null and object[0] == OBSTACLE_SOURCE:
+		return false
+	return _get_grid_cell(groundGrid, cell.x, cell.y) not in [WATER, FLOOR]
+
+# --- World generation ---
+
+func create_new_map(_min_range, _max_range, _iterations) -> void:
+	_generate_world()
+	for chunk in paintedChunks.keys():
+		_paint_chunk(chunk)
+
+func _generate_world() -> void:
+	baseGrid = _make_grid(DIRT)
+	groundGrid = _make_grid(NOTHING)
+	blockingGrid = _make_grid(NOTHING)
+	objects.clear()
+	roads.clear()
+	_make_terrain()
+	_place_towns()
+	_connect_towns()
+	for town in towns:
+		_build_town(town)
+	_grow_objects()
+
+func _noise(frequency: float) -> PackedByteArray:
+	var noise := FastNoiseLite.new()
+	noise.seed = rng.randi() & 0x7fffffff
+	noise.frequency = frequency
+	var image := noise.get_seamless_image(WORLD_SIZE, WORLD_SIZE)
+	image.convert(Image.FORMAT_L8)
+	return image.get_data()
+
+# The noise value that the given share of the map is below
+func _noise_level(noise: PackedByteArray, share: float) -> int:
+	var sorted := noise.duplicate()
+	sorted.sort()
+	return sorted[int(clampf(share, 0.0, 1.0) * (sorted.size() - 1))]
+
+func _make_terrain() -> void:
+	var height := _noise(0.022)
+	var meadow := _noise(0.05)
+	var water_level := _noise_level(height, water_amount)
+	var grass_level := _noise_level(meadow, 1.0 - grass_amount)
+	for x in WORLD_SIZE:
+		for y in WORLD_SIZE:
+			var i := x + y * WORLD_SIZE
+			if height[i] < water_level:
+				groundGrid[x][y] = WATER
+			elif meadow[i] >= grass_level:
+				groundGrid[x][y] = GRASS
+
+func _place_towns() -> void:
+	towns = [Vector2i.ZERO]
+	var spacing := town_radius * 4.0
+	for attempt in 500:
+		if towns.size() >= town_count:
+			break
+		var spot := Vector2i(rng.randi_range(0, WORLD_SIZE - 1), rng.randi_range(0, WORLD_SIZE - 1))
+		if towns.all(func(town): return wrapped_delta(town, spot).length() >= spacing):
+			towns.append(spot)
+	# Dry land for the towns
+	for town in towns:
+		for x in range(-town_radius - 3, town_radius + 4):
+			for y in range(-town_radius - 3, town_radius + 4):
+				var cell := town + Vector2i(x, y)
+				if Vector2(x, y).length() < town_radius + rng.randf() * 1.5 and _get_grid_cell(groundGrid, cell.x, cell.y) == WATER:
+					_set_grid_cell(groundGrid, cell.x, cell.y, NOTHING)
+
+# Every town gets a road to the closest one that is already connected, and then
+# the shortest missing ones are added
+func _connect_towns() -> void:
+	var links := []
+	for a in towns.size():
+		for b in range(a + 1, towns.size()):
+			links.append([wrapped_delta(towns[a], towns[b]).length(), a, b])
+	links.sort_custom(func(x, y): return x[0] < y[0])
+
+	var group := range(towns.size())
+	var extra := []
+	for link in links:
+		var from: int = group[link[1]]
+		var to: int = group[link[2]]
+		if from == to:
+			extra.append(link)
+			continue
+		_make_road(towns[link[1]], towns[link[2]])
+		for i in group.size():
+			if group[i] == to:
+				group[i] = from
+	for link in extra.slice(0, extra_roads):
+		_make_road(towns[link[1]], towns[link[2]])
+
+# One tile wide, following a gentle curve in straight runs with few turns
+func _make_road(from: Vector2i, to: Vector2i) -> void:
+	var way := Vector2(wrapped_delta(from, to))
+	var side := way.orthogonal().normalized() * way.length() * rng.randf_range(0.05, 0.12)
+	var bends := rng.randi_range(1, 3) * (1 if rng.randf() < 0.5 else -1)
+	var legs := maxi(2, roundi(way.length() / 16.0))
+	var spot := Vector2i.ZERO
+	var heading := Vector2i(signi(int(way.x)), 0) if absf(way.x) > absf(way.y) else Vector2i(0, signi(int(way.y)))
+	_pave(from)
+	for i in range(1, legs + 1):
+		var t := float(i) / legs
+		var goal := Vector2i((way * t + side * sin(t * PI * bends)).round())
+		# Going straight on first keeps the runs long. When the goal is behind,
+		# turning first avoids going back over the same road.
+		var axis := 0 if heading.x != 0 else 1
+		if signi(goal[axis] - spot[axis]) == -heading[axis]:
+			axis = 1 - axis
+		for leg_axis in [axis, 1 - axis]:
+			while spot[leg_axis] != goal[leg_axis]:
+				heading = Vector2i.ZERO
+				heading[leg_axis] = signi(goal[leg_axis] - spot[leg_axis])
+				spot += heading
+				_pave(from + spot)
+
+func _pave(cell: Vector2i) -> void:
+	# Roads go over water too, so every town can be reached
+	_set_grid_cell(groundGrid, cell.x, cell.y, ROAD)
+	roads[wrap_cell(cell)] = true
+
+func _build_town(town: Vector2i) -> void:
+	for x in range(-4, 5):
+		for y in range(-4, 5):
+			if Vector2(x, y).length() < 4.5:
+				_pave(town + Vector2i(x, y))
+
+	var houses := 0
+	var wanted := rng.randi_range(5, 8)
+	for attempt in 300:
+		if houses >= wanted:
+			break
+		var size := Vector2i(rng.randi_range(5, 9), rng.randi_range(5, 7))
+		var spot := Vector2i(
+			rng.randi_range(-town_radius, town_radius - size.x),
+			rng.randi_range(-town_radius, town_radius - size.y))
+		if _try_build_house(town, Rect2i(spot, size)):
+			houses += 1
+
+func _is_free_for_house(town: Vector2i, area: Rect2i) -> bool:
+	for x in range(area.position.x, area.end.x):
+		for y in range(area.position.y, area.end.y):
+			var cell := town + Vector2i(x, y)
+			if roads.has(wrap_cell(cell)) or _get_grid_cell(blockingGrid, cell.x, cell.y) != NOTHING:
+				return false
+	return true
+
+func _try_build_house(town: Vector2i, house: Rect2i) -> bool:
+	if not _is_free_for_house(town, house.grow(1)):
+		return false
+
+	# A door on the side that faces the town square
+	var last := house.size - Vector2i.ONE
+	var center := house.get_center()
+	var door := house.position + Vector2i(rng.randi_range(1, last.x - 1), rng.randi_range(1, last.y - 1))
+	var out := Vector2i.ZERO
+	if absi(center.x) > absi(center.y):
+		out.x = -signi(center.x)
+		door.x = house.position.x if out.x < 0 else house.position.x + last.x
+	else:
+		out.y = -signi(center.y) if center.y != 0 else 1
+		door.y = house.position.y if out.y < 0 else house.position.y + last.y
+
+	# And a path from it to the closest road: straight ahead, then one turn
+	var path: Array[Vector2i] = []
+	var spot := door + out
+	while not roads.has(wrap_cell(town + spot)):
+		if house.has_point(spot) or path.size() > town_radius * 2:
+			return false
+		if _get_grid_cell(blockingGrid, town.x + spot.x, town.y + spot.y) != NOTHING:
+			return false
+		path.append(spot)
+		if out.x != 0 and spot.x != 0:
+			spot.x -= signi(spot.x)
+		elif spot.y != 0:
+			spot.y -= signi(spot.y)
+		else:
+			spot.x -= signi(spot.x)
+	if path.is_empty():
+		return false
+
+	for x in house.size.x:
+		for y in house.size.y:
+			var cell := town + house.position + Vector2i(x, y)
+			var edge := x == 0 or y == 0 or x == last.x or y == last.y
+			var corner := (x == 0 or x == last.x) and (y == 0 or y == last.y)
+			_set_grid_cell(groundGrid, cell.x, cell.y, NOTHING if corner else FLOOR)
+			if edge:
+				_set_grid_cell(blockingGrid, cell.x, cell.y, WALL)
+	_set_grid_cell(blockingGrid, town.x + door.x, town.y + door.y, NOTHING)
+	for step in path:
+		_pave(town + step)
+	return true
+
+func _grow_objects() -> void:
+	var trees := _noise(0.03)
+	var kinds := _noise(0.015)
+	var flowers := _noise(0.06)
+	var forest_level := _noise_level(trees, 1.0 - forest_amount)
+	var pine_level := _noise_level(kinds, 0.6)
+	var flower_level := _noise_level(flowers, 0.8)
+	for x in WORLD_SIZE:
+		for y in WORLD_SIZE:
+			var cell := Vector2i(x, y)
+			var ground: int = groundGrid[x][y]
+			if ground not in [NOTHING, GRASS] or roads.has(cell) or _is_next_to_building_or_water(cell):
+				continue
+			var i := x + y * WORLD_SIZE
+			var forest := trees[i] >= forest_level
+			if towns.any(func(town): return wrapped_delta(town, cell).length() < town_radius):
+				forest = false
+			var roll := rng.randf()
+			if roll < (0.24 if forest else 0.012):
+				objects[cell] = [OBSTACLE_SOURCE, _pick_tree(kinds[i] >= pine_level)]
+			elif roll > (0.99 if ground == GRASS else 0.97):
+				objects[cell] = [OBSTACLE_SOURCE, _pick(ROCKS)]
+			elif ground == GRASS and rng.randf() < 0.1:
+				var plant: Vector2i = _pick(GRASS_TUFTS)
+				if flowers[i] >= flower_level:
+					plant = _pick(FLOWERS)
+				elif forest and rng.randf() < 0.25:
+					plant = MUSHROOM
+				objects[cell] = [PLANT_SOURCE, plant]
+
+func _pick(options: Array):
+	return options[rng.randi() % options.size()]
+
+func _pick_tree(pines: bool) -> Vector2i:
+	var roll := rng.randf()
+	if roll < 0.25:
+		return SMALL_TREE
+	if roll < (0.9 if pines else 0.3):
+		return PINE
+	return _pick(BIG_TREES)
+
+func _is_next_to_building_or_water(cell: Vector2i) -> bool:
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			if _get_grid_cell(blockingGrid, cell.x + x, cell.y + y) != NOTHING:
+				return true
+			if _get_grid_cell(groundGrid, cell.x + x, cell.y + y) in [WATER, FLOOR]:
+				return true
+	return false
+
+# --- Painting ---
+
+func _process(_delta):
+	if is_instance_valid(player):
+		_queue_chunks()
+	# One per frame, they are far outside the view
+	if not chunkQueue.is_empty():
+		_paint_chunk(chunkQueue.pop_front())
+
+func _queue_chunks() -> void:
+	var center := Vector2i((player.global_position / (CHUNK * TILE)).floor())
+	if center == playerChunk:
+		return
+	playerChunk = center
+	chunkQueue.clear()
+	for x in range(-LOAD_RADIUS, LOAD_RADIUS + 1):
+		for y in range(-LOAD_RADIUS, LOAD_RADIUS + 1):
+			var chunk := center + Vector2i(x, y)
+			if not paintedChunks.has(chunk):
+				chunkQueue.append(chunk)
+	chunkQueue.sort_custom(func(a, b):
+		return (a - center).length_squared() < (b - center).length_squared())
+	for chunk in paintedChunks.keys():
+		var away: Vector2i = (chunk - center).abs()
+		if maxi(away.x, away.y) > UNLOAD_RADIUS:
+			_erase_chunk(chunk)
+
+func _paint_chunk(chunk: Vector2i) -> void:
+	paintedChunks[chunk] = true
+	var start := chunk * CHUNK
+	for x in range(start.x, start.x + CHUNK):
+		for y in range(start.y, start.y + CHUNK):
+			var coords := Vector2i(x, y)
+			tilesBase.set_cell(coords, DIRT, DEFAULT_ATLAS_COORDS[DIRT])
+			_paint_cell(groundGrid, tilesGround, coords)
+			_paint_cell(blockingGrid, tilesBlocking, coords)
+			var object = objects.get(wrap_cell(coords))
+			if object != null:
+				tilesObjects.set_cell(coords, object[0], object[1])
+			else:
+				tilesObjects.erase_cell(coords)
+
+func _paint_cell(grid: Array, tmap: TileMapLayer, coords: Vector2i) -> void:
+	var tile_id := _get_grid_cell(grid, coords.x, coords.y)
+	if tile_id == NOTHING:
+		tmap.erase_cell(coords)
+		return
+	var atlas_coords: Vector2i = DEFAULT_ATLAS_COORDS.get(tile_id, Vector2i.ZERO)
+	if autotileVariants.has(tile_id):
+		atlas_coords = autotileVariants[tile_id].get(_get_autotile_mask(grid, coords.x, coords.y, tile_id), atlas_coords)
+	tmap.set_cell(coords, tile_id, atlas_coords)
+
+func _erase_chunk(chunk: Vector2i) -> void:
+	paintedChunks.erase(chunk)
+	var start := chunk * CHUNK
+	for x in range(start.x, start.x + CHUNK):
+		for y in range(start.y, start.y + CHUNK):
+			for layer in [tilesBase, tilesGround, tilesBlocking, tilesObjects]:
+				layer.erase_cell(Vector2i(x, y))

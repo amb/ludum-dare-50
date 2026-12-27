@@ -11,7 +11,6 @@
 [ext_resource type="Script" uid="uid://b3poh35toixdi" path="res://scripts/ModManager.gd" id="9"]
 [ext_resource type="Texture2D" uid="uid://mae5pgvv57fd" path="res://assets/hero.png" id="10"]
 [ext_resource type="Script" uid="uid://dc5cxm1nhhnkq" path="res://scripts/Root.gd" id="11"]
-[ext_resource type="Texture2D" uid="uid://dlcjeufgy3wnv" path="res://assets/tiles_map.png" id="12"]
 [ext_resource type="AudioStream" uid="uid://d3t5o0wloqwlb" path="res://audio/die.sfxr" id="13"]
 [ext_resource type="AudioStream" uid="uid://c4hpio673msxt" path="res://audio/hit.sfxr" id="14"]
 [ext_resource type="Texture2D" uid="uid://n3kn6nwkqtnx" path="res://assets/hp_bar_over.png" id="15"]
@@ -26,14 +25,13 @@
 
 [sub_resource type="Shader" id="87"]
 code = "shader_type canvas_item;
-uniform sampler2D tex_tiles : source_color;
 uniform sampler2D tex_water : source_color;
 uniform vec3 WaterPosition;
 
 
 void fragment() {
 // Texture:4
-	vec4 tex_tiles_read = texture(tex_tiles, UV.xy);
+	vec4 tex_tiles_read = texture(TEXTURE, UV);
 	vec3 tiles_rgb = tex_tiles_read.rgb;
 	float tiles_a = tex_tiles_read.a;
 
@@ -95,7 +93,6 @@ void fragment() {
 
 [sub_resource type="ShaderMaterial" id="86"]
 shader = SubResource("87")
-shader_parameter/tex_tiles = ExtResource("12")
 shader_parameter/tex_water = ExtResource("19")
 shader_parameter/WaterPosition = Vector3(0, 0, 0)
 
@@ -186,7 +183,7 @@ tracking_path = NodePath("../Player")
 map_source_path = NodePath("../../MapGenerator")
 
 [node name="Player" type="CharacterBody2D" parent="Node2D" unique_id=625193948]
-collision_mask = 113
+collision_mask = 241
 script = ExtResource("5")
 path_finder_path = NodePath("PathFinder")
 mod_manager_path = NodePath("../../ModManager")

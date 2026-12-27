@@ -15,6 +15,9 @@ var tileWidthf : float
 @export var djkTilesPaths = [] # (Array, NodePath)
 var djkTiles
 @export var debugDraw: bool
+## Enemies that see the player also go around blocked tiles, like trees and
+## rocks, instead of running straight at the player
+@export var around_obstacles := false
 var target
 #export(NodePath) var target
 #export(int) var collisionLayer
@@ -25,6 +28,8 @@ var builder_mutex : Mutex
 var tickTimer : Timer
 
 var target_position : Vector2
+# The tile in the top left corner of the grid
+var gridOrigin : Vector2i
 
 var blocker_tiles
 var blockingCells: Array[bool]
@@ -97,7 +102,93 @@ func _source_has_collision(tset: TileSet, source: TileSetAtlasSource) -> bool:
 				return true
 	return false
 
+# --- Going around obstacles, in whole tiles ---
+
+const PATH_LOOKAHEAD = 8
+# World and Obstacle
+const SOLID_LAYERS = 4 | 128
+
+func _grid_cell(loc: Vector2) -> Vector2i:
+	return Vector2i(((loc - djkTiles[0].global_position) / tileWidthf).floor()) - gridOrigin
+
+func _cell_center(cell: Vector2i) -> Vector2:
+	return djkTiles[0].global_position + (Vector2(cell + gridOrigin) + Vector2(0.5, 0.5)) * tileWidthf
+
+func _in_grid(cell: Vector2i) -> bool:
+	return cell.x >= 1 and cell.x < djkWidth-1 and cell.y >= 1 and cell.y < djkWidth-1
+
+func _is_blocked(cell: Vector2i) -> bool:
+	# The target can stand on the free part of a blocked tile
+	if not _in_grid(cell) or cell == Vector2i(djkSide, djkSide):
+		return false
+	return blockingCells[cell.x + cell.y * djkWidth]
+
+func _cell_value(cell: Vector2i) -> int:
+	return djkPath[cell.x + cell.y * djkWidth] if _in_grid(cell) else 0
+
+# Colliders are smaller than their tiles, so enemies can be on a blocked tile.
+# They continue from the closest tile that has a path and isn't behind a trunk.
+func _path_start(loc: Vector2) -> Vector2i:
+	var cell := _grid_cell(loc)
+	if _cell_value(cell) > 0:
+		return cell
+	var best := cell
+	var best_distance := INF
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			var near := cell + Vector2i(x, y)
+			var distance := loc.distance_squared_to(_cell_center(near))
+			if _cell_value(near) == 0 or distance >= best_distance:
+				continue
+			# Too narrow to squeeze through diagonally
+			if x != 0 and y != 0 and _is_blocked(cell + Vector2i(x, 0)) and _is_blocked(cell + Vector2i(0, y)):
+				continue
+			var ray := PhysicsRayQueryParameters2D.create(loc, _cell_center(near), SOLID_LAYERS)
+			if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+				best = near
+				best_distance = distance
+	return best
+
+func is_way_clear(from: Vector2, to: Vector2) -> bool:
+	var steps := int(ceil(from.distance_to(to) / (tileWidthf / 4.0)))
+	for i in range(steps + 1):
+		if _is_blocked(_grid_cell(from.lerp(to, float(i) / maxi(steps, 1)))):
+			return false
+	return true
+
+# Direction to the farthest tile on the path that can be walked straight to.
+# Zero when there is no path.
+func find_way_around(loc: Vector2) -> Vector2:
+	var cell := _path_start(loc)
+	var value := _cell_value(cell)
+	if value == 0:
+		return Vector2.ZERO
+	var goal := _cell_center(cell)
+	for i in PATH_LOOKAHEAD:
+		var next := cell
+		for x in range(-1, 2):
+			for y in range(-1, 2):
+				var near := cell + Vector2i(x, y)
+				if _cell_value(near) <= value:
+					continue
+				# No cutting corners
+				if _is_blocked(cell + Vector2i(x, 0)) or _is_blocked(cell + Vector2i(0, y)):
+					continue
+				next = near
+				value = _cell_value(near)
+		if next == cell:
+			break
+		cell = next
+		var center := target.global_position as Vector2 if cell == Vector2i(djkSide, djkSide) else _cell_center(cell)
+		if not is_way_clear(loc, center):
+			break
+		goal = center
+	return loc.direction_to(goal)
+
 func get_grid_value(loc) -> int:
+	if around_obstacles:
+		var value := _cell_value(_path_start(loc))
+		return value if value > 0 else -9999
 	var tl = _global_to_tile(loc)
 	if tl.x >= 1 and tl.x < djkWidth-1 and tl.y >= 1 and tl.y < djkWidth-1:
 		var pos = tl.x + tl.y * djkWidth
@@ -234,6 +325,7 @@ func _grid_update_inner(_userdata):
 	
 	var tile_x = target_tile.x - djkSide
 	var tile_y = target_tile.y - djkSide
+	gridOrigin = Vector2i(tile_x, tile_y)
 	
 	# Clear previous data without reallocating arrays.
 	for i in range(djkWidth*djkWidth):
