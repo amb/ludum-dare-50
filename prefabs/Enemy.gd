@@ -1,7 +1,6 @@
 extends RigidBody2D
 
 var movementVector = Vector2()
-var movementMinDistance = 10.0
 var movementForce = 100.0
 var health = 12.0
 
@@ -15,82 +14,7 @@ var _tracking_range : int = 5
 var _aggro_range : int = 10
 var _predict_move : float = 1.0
 
-var _ai_difficulty = [
-	{
-		"tracking":0,
-		"aggro":15,
-		"speed":80.0,
-		"predict":0.0,
-		"state":EnemyState.IDLE, 
-	},
-	{
-		"tracking":5,
-		"aggro":15,
-		"speed":90.0,
-		"predict":0.4,
-		"state":EnemyState.IDLE, 
-	},
-	{
-		"tracking":10,
-		"aggro":20,
-		"speed":100.0,
-		"predict":0.8,
-		"state":EnemyState.IDLE, 
-	},
-	{
-		"tracking":15,
-		"aggro":25,
-		"speed":100.0,
-		"predict":1.2,
-		"state":EnemyState.TRACKING, 
-	},
-	{
-		"tracking":50,
-		"aggro":30,
-		"speed":100.0,
-		"predict":1.6,
-		"state":EnemyState.TRACKING, 
-	},
-	{
-		"tracking":100,
-		"aggro":50,
-		"speed":110.0,
-		"predict":2.0,
-		"state":EnemyState.TRACKING, 
-	},
-	# 6
-	{
-		"tracking":100,
-		"aggro":100,
-		"speed":120.0,
-		"predict":2.4,
-		"state":EnemyState.TRACKING, 
-	},
-	{
-		"tracking":100,
-		"aggro":100,
-		"speed":130.0,
-		"predict":2.8,
-		"state":EnemyState.TRACKING, 
-	},
-	{
-		"tracking":100,
-		"aggro":100,
-		"speed":140.0,
-		"predict":3.0,
-		"state":EnemyState.TRACKING, 
-	},
-	{
-		"tracking":100,
-		"aggro":100,
-		"speed":150.0,
-		"predict":3.0,
-		"state":EnemyState.TRACKING, 
-	},
-]
-
-var entityAvatar
-var sleepTimer : float = 0.0
+@export var difficulty_table: EnemyDifficultyTable = preload("res://resources/enemy_difficulty.tres")
 
 var seekTimer
 var attackTick
@@ -104,16 +28,12 @@ const TERRAIN_ID = 2
 var currentMaterial
 
 func setAIDifficulty(val):
-	var d 
-	if _ai_difficulty.size() > val:
-		d = _ai_difficulty[val]
-	else:
-		d = _ai_difficulty[-1]
+	var d := difficulty_table.get_level(val)
 	_tracking_range = d.tracking
 	_aggro_range = d.aggro
 	_predict_move = d.predict
 	movementForce = d.speed
-	_state = d.state
+	_state = d.start_state
 
 func _death():
 	set_deferred("disabled", true)
@@ -149,8 +69,6 @@ func setTarget(target):
 		pathFinder = attackTarget.get_node("PathFinder")
 
 func _ready():
-	entityAvatar = get_node("Sprite2D")
-
 	seekTimer = Timer.new()
 	seekTimer.autostart = true
 	seekTimer.wait_time = 0.497
@@ -260,36 +178,11 @@ func _seekTarget():
 				_state = EnemyState.IDLE
 		
 	$Sprite2D.flip_h = movementVector.x < 0
-				
-#		if dlen > 450.0 and self.visible == true:
-#			_go_to_sleep()
-#
-#		elif dlen < 430.0 and self.visible == false:
-#			_wakeup()
-			
-#	if sleeping:
-#		# Seektimer usually ~0.5s
-#		sleepTimer += 0.5
-#		if sleepTimer > 25:
-#			# Player probably completely forgot this mob existed
-#			_destroy()
-		
+
 func _destroy():
 #	spawner.mobCounterLabel.sub_mob_count()
 
 	queue_free()
-		
-func _wakeup():
-	freeze = false
-	sleepTimer = 0.0
-	self.visible = true
-	set_process(true)
-	
-func _go_to_sleep():
-	set_process(false)
-	self.visible = false
-	freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
-	freeze = true
 
 func _integrate_forces(_body_state):
 	constant_force = movementVector

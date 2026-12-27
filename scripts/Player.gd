@@ -1,12 +1,6 @@
 extends CharacterBody2D
 
-var moveTarget : Vector2
-var moving : bool = false
 var movementVector : Vector2 = Vector2.ZERO
-
-var previousLocation : Vector2
-var movePath : Array
-var moving_keyboard : bool = false
 
 @onready var entityAvatar: Sprite2D = $Hero
 @onready var damage_audio: AudioStreamPlayer2D = $DamageAS
@@ -20,8 +14,6 @@ var weapons = []
 
 @onready var inWater = false
 var updateTimer: Timer
-
-var movementPath : PackedVector2Array
 
 @export var path_finder_path: NodePath
 @export var mod_manager_path: NodePath
@@ -58,22 +50,6 @@ func get_input():
 	if inWater:
 		movementVector *= 0.5
 
-func setTargetLocation(newLoc):
-	# Pathfinding here, therefore separate function
-	movePath = pathFinder.find_path(newLoc)
-	movePath.reverse()
-	# Result took a while, global_position already changed if moving
-	movePath[0] = global_position
-
-func setTargetDirection(newLoc):
-	# Try to move hear on a straight line, no matter what, no path finding
-	setMovementDirection(newLoc)
-	movePath.clear()
-
-func setMovementDirection(newLoc):
-	moveTarget = newLoc
-	moving = true
-
 func _update_hp():
 #	textDump.setText("Health", health)
 	hpBar.value = max(stats.health, 0.0) * 100.0 / stats.maxHealth
@@ -99,7 +75,6 @@ func _ready():
 	add_child(weapons[-1])
 
 func _updateTick():
-	pathFinder.find_move(global_position)
 	# This is to fix the occasional bug where running into
 	# water stops the health decrease after not moving
 	set_velocity(Vector2(randf()-0.5, randf()-0.5))
@@ -112,29 +87,10 @@ func _process(delta):
 	get_input()
 
 func _physics_process(_delta):
-	previousLocation = self.global_position
-	# TODO: keyboard input is sluggy
-	if moving:
-		var diff = moveTarget - self.position
-		var dlen = diff.length()
-		if dlen > 5.0:
-			set_velocity(120.0 * diff / dlen)
-			move_and_slide()
-		else:
-			moving = false
-			
-	if not movePath.is_empty():
-		if movePath[0].distance_squared_to(global_position) < 32.0:
-			movePath.pop_front()
-		if movePath.size() > 0:
-			setMovementDirection(movePath[0])
-			
 	if movementVector != Vector2.ZERO:
-		# Only keyboard move
-		moving = false
 		set_velocity(120.0 * movementVector)
 		move_and_slide()
-		
+
 func _death():
 	# Death
 	stats.movementSpeed = 0.0

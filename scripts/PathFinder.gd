@@ -19,10 +19,6 @@ var target
 #export(NodePath) var target
 #export(int) var collisionLayer
 
-var font = preload("res://assets/fonts/Minecraft.tres")
-
-var pathToDestination : Array
-
 var builder_thread : Thread
 var builder_mutex : Mutex
 
@@ -117,8 +113,9 @@ func find_move(loc) -> Vector2:
 	# Based on DJK grid, go toward a higher value (closer to DJK target)
 	var tl = _global_to_tile(loc)
 	if tl.x >= 1 and tl.x < djkWidth-1 and tl.y >= 1 and tl.y < djkWidth-1:
-		debugMoves.append(tl)
-		debugOrigins.append(loc)
+		if debugDraw:
+			debugMoves.append(tl)
+			debugOrigins.append(loc)
 		var pos = tl.x + tl.y * djkWidth
 #		var maxmove = djkPath[pos]
 #		var r = djkPath[pos+1]
@@ -143,51 +140,6 @@ func find_move(loc) -> Vector2:
 	else:
 		return Vector2(0, 0)
 
-func find_path(start, skip_ray=true):
-	# Put start location to tile center
-	var head = start
-	pathToDestination = []
-	
-	var result = null
-	var space_state = get_world_2d().direct_space_state
-	if not skip_ray:
-		# Try find a direct route through terrain (layer 6)
-		result = space_state.intersect_ray(PhysicsRayQueryParameters2D.create(head, target_position))
-	#	var result = space_state.intersect_ray(head, target_position, [], 1 << collisionLayer)
-	if not result and not skip_ray:
-		# Found a direct line of sight path
-		pathToDestination.append(target_position)
-	else:
-		# No direct route, use path finding
-		
-		# Set all movement points to the middle of the cell
-		head = (head / tileWidthf).floor() * tileWidthf + Vector2(tileWidthf/2, tileWidthf/2)
-		for i in range(64):
-			head += find_move(head) * tileWidthf
-			# Skip steps where we don't move at all
-			if i > 0 and head == pathToDestination[-1]: 
-				break
-			pathToDestination.append(head)
-			
-		# Prune path with ray-casting from the top towards the beginning
-		var ti = 0
-		while true:
-			if pathToDestination.size()-3-ti < 0:
-				break
-			var nd = pathToDestination[-1-ti]
-			for i in range(pathToDestination.size()-3-ti):
-#				result = space_state.intersect_ray(nd, pathToDestination[-3-ti], [], 1 << collisionLayer)
-				result = space_state.intersect_ray(PhysicsRayQueryParameters2D.create(nd, pathToDestination[-3-ti]))
-				if not result:
-					# Prune
-					var tmp = pathToDestination.pop_at(-1-ti)
-					pathToDestination[-1-ti] = tmp
-				else:
-					break
-			ti += 1
-			
-	return pathToDestination.duplicate()
-		
 func _global_to_tile(loc):
 	var tile_loc = ((loc - global_position) / tileWidthf).round()
 	return tile_loc + Vector2(djkSide, djkSide)
@@ -378,19 +330,6 @@ func _draw_sub():
 			var yloc = float(y*tileWidth)-y_off
 			draw_line(Vector2(-tileWidth*djkSide-x_off, yloc), Vector2(tileWidth*(djkSide+1)-x_off, yloc), Color.RED)
 
-	# Draw pathfinding result
-	if false:
-		if not pathToDestination.is_empty():
-			for i in range(1, pathToDestination.size()):
-				var ppos = pathToDestination[i]
-				draw_circle(ppos - gpos, 5.0, Color.BLACK)
-				draw_line(ppos - gpos, pathToDestination[i-1] - gpos, Color.BLACK, 5.0)
-				
-			for i in range(1, pathToDestination.size()):
-				var ppos = pathToDestination[i]
-				draw_circle(ppos - gpos, 3.5, Color.GREEN)
-				draw_line(ppos - gpos, pathToDestination[i-1] - gpos, Color.GREEN, 2.5)
-				
 	# Draw move query origins
 	if false:
 		var tvec = Vector2(djkSide*tileWidth-tileWidthf/2, djkSide*tileWidth-tileWidthf/2)

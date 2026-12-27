@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="EnemyDifficultyTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/EnemyDifficultyTable.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/EnemyDifficulty.gd" id="2"]
+
+[sub_resource type="Resource" id="level_0"]
+resource_name = "Minute 0"
+script = ExtResource("2")
+tracking = 0
+aggro = 15
+speed = 80.0
+predict = 0.0
+start_state = 0
+
+[sub_resource type="Resource" id="level_1"]
+resource_name = "Minute 1"
+script = ExtResource("2")
+tracking = 5
+aggro = 15
+speed = 90.0
+predict = 0.4
+start_state = 0
+
+[sub_resource type="Resource" id="level_2"]
+resource_name = "Minute 2"
+script = ExtResource("2")
+tracking = 10
+aggro = 20
+speed = 100.0
+predict = 0.8
+start_state = 0
+
+[sub_resource type="Resource" id="level_3"]
+resource_name = "Minute 3"
+script = ExtResource("2")
+tracking = 15
+aggro = 25
+speed = 100.0
+predict = 1.2
+start_state = 2
+
+[sub_resource type="Resource" id="level_4"]
+resource_name = "Minute 4"
+script = ExtResource("2")
+tracking = 50
+aggro = 30
+speed = 100.0
+predict = 1.6
+start_state = 2
+
+[sub_resource type="Resource" id="level_5"]
+resource_name = "Minute 5"
+script = ExtResource("2")
+tracking = 100
+aggro = 50
+speed = 110.0
+predict = 2.0
+start_state = 2
+
+[sub_resource type="Resource" id="level_6"]
+resource_name = "Minute 6"
+script = ExtResource("2")
+tracking = 100
+aggro = 100
+speed = 120.0
+predict = 2.4
+start_state = 2
+
+[sub_resource type="Resource" id="level_7"]
+resource_name = "Minute 7"
+script = ExtResource("2")
+tracking = 100
+aggro = 100
+speed = 130.0
+predict = 2.8
+start_state = 2
+
+[sub_resource type="Resource" id="level_8"]
+resource_name = "Minute 8"
+script = ExtResource("2")
+tracking = 100
+aggro = 100
+speed = 140.0
+predict = 3.0
+start_state = 2
+
+[sub_resource type="Resource" id="level_9"]
+resource_name = "Minute 9"
+script = ExtResource("2")
+tracking = 100
+aggro = 100
+speed = 150.0
+predict = 3.0
+start_state = 2
+
+[resource]
+script = ExtResource("1")
+levels = Array[ExtResource("2")]([SubResource("level_0"), SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5"), SubResource("level_6"), SubResource("level_7"), SubResource("level_8"), SubResource("level_9")])
