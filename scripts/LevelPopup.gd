@@ -41,9 +41,12 @@ func activate():
 	# Create buttons
 #	var box_width = 0.0
 #	var total_height = 0.0
+	var first: Button = null
 	for m in picked:
 		var new_button = Button.new()
 		vbox_container.add_child(new_button)
+		if first == null:
+			first = new_button
 		new_button.text = mods[m]
 		new_button.icon = _get_big_icon(modManager.mods[m].icon)
 		new_button.name = m
@@ -58,13 +61,15 @@ func activate():
 #	self.rect_min_size.y = total_height + 20
 #	self.rect_min_size.x = box_width + 40
 #	print(total_height + 20, ", ", box_width + 40)
-	if picked.size() > 0:
-		vbox_container.get_node(picked[0]).grab_focus()
+	# Not by name, buttons of the last menu with the same name can still be around
+	if first:
+		first.grab_focus()
 	else:
 		_deactivate()
 
 func _deactivate():
 	for child in vbox_container.get_children():
+		child.hide()
 		child.queue_free()
 	get_tree().paused = false
 	visible = false
