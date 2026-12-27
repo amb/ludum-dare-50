@@ -8,6 +8,10 @@ var attackTarget
 var pathFinder
 # Has smelled or seen the player
 var hasScent := false
+# The enemies spawned together with this one, and itself. The array is shared.
+var swarm := []
+# Where it wants to go, before the type's behavior adjusts it
+var wantedVector := Vector2.ZERO
 @onready var touchingTarget = false
 
 enum EnemyState {IDLE, CHASING, TRACKING}
@@ -111,6 +115,13 @@ func _ready():
 	attackTick.wait_time = type.attack_interval
 	attackTick.connect("timeout", Callable(self, "_attackTick"))
 	add_child(attackTick)
+
+	if type.behavior:
+		var steerTimer := Timer.new()
+		steerTimer.autostart = true
+		steerTimer.wait_time = type.behavior.interval
+		steerTimer.timeout.connect(_steer)
+		add_child(steerTimer)
 #
 	self.visible = true
 		
@@ -131,7 +142,16 @@ func _attackTick():
 		attackTarget.takeDamage(type.damage, direction)
 		attackTick.start(0)
 	
+func _exit_tree():
+	swarm.erase(self)
+
+func _steer():
+	if wantedVector != Vector2.ZERO:
+		movementVector = type.behavior.steer(self, wantedVector.normalized()) * wantedVector.length()
+
 func _seekTarget():
+	if type.behavior:
+		movementVector = wantedVector
 	# Terminal speed is movementForce / linear_damp
 	var totalForce = movementForce * mass
 	
@@ -231,6 +251,10 @@ func _seekTarget():
 	var seek_time := SEEK_TIME_AROUND if going_around else SEEK_TIME
 	if seekTimer.wait_time != seek_time:
 		seekTimer.start(seek_time)
+
+	if type.behavior:
+		wantedVector = movementVector
+		_steer()
 
 	$Sprite2D.flip_h = movementVector.x < 0
 

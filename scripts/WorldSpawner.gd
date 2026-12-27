@@ -54,10 +54,13 @@ func _spawn_group(spawn: EnemySpawn, count: int, center: Vector2i, offset: Vecto
 				cells.append(center + offset + Vector2i(x, y))
 	cells.shuffle()
 	cells.push_front(center + offset)
+	var swarm := []
 	for i in count:
 		var enemy = spawnItem.instantiate()
 		if spawn:
 			enemy.type = spawn.type
+		swarm.append(enemy)
+		enemy.swarm = swarm
 		enemy.position = Vector2(cells[i % cells.size()]) * 16.0 + Vector2(8, 8)
 		get_parent().add_child(enemy)
 		enemy.setAIDifficulty(minute)
