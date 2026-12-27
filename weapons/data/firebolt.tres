@@ -8,8 +8,8 @@
 
 [sub_resource type="Resource" id="WeaponDamageData_firebolt"]
 script = ExtResource("3")
-low = 8
-add = 4
+low = 9
+add = 5
 knockback = 0.2
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_firebolt"]

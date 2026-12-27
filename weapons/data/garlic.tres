@@ -8,8 +8,8 @@
 
 [sub_resource type="Resource" id="WeaponDamageData_garlic"]
 script = ExtResource("3")
-low = 3
-add = 3
+low = 5
+add = 6
 knockback = 0.5
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_area"]
@@ -17,8 +17,9 @@ shader = ExtResource("5")
 
 [resource]
 script = ExtResource("1")
+use_instant = false
 use_timer = true
-initial_scale = 2.0
+initial_scale = 3.0
 texture = ExtResource("2")
 icon = ExtResource("4")
 material = SubResource("ShaderMaterial_area")

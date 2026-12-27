@@ -1,9 +1,14 @@
 extends Area2D
+# An area around the hero. Pulses when an enemy is inside, then has to cool down.
+
+const PULSE_SECONDS = 0.25
 
 var attachment
 var weapon: Resource
 var wp_zero: Resource
-var attackTimer: Timer
+var cooldown := 0.0
+# From 0 to 1 while the pulse is shown
+var pulse := 1.0
 var collisionShape: CollisionShape2D
 var sprite: Sprite2D
 var target
@@ -18,14 +23,13 @@ func setup(wp: Resource, attach):
 		
 func applyMods(mods):
 	if mods.area.level > 0:
-		scale.x = 2.0 * mods.area.value
+		scale.x = wp_zero.initial_scale * mods.area.value
 		scale.y = scale.x
 	if mods.damage.level > 0:
 		weapon.damage.low = int(wp_zero.damage.low * mods.damage.value)
 		weapon.damage.add = int(wp_zero.damage.add * mods.damage.value)
 	if mods.cast.level > 0:
 		weapon.timer_delay = wp_zero.timer_delay / mods.cast.value
-		attackTimer.wait_time = weapon.timer_delay
 #	if mods.knockback.level > 0:
 #		weapon.damage.knockback = wp_zero.damage.knockback * mods.knockback.value
 	
@@ -47,15 +51,9 @@ func _activate():
 		if weapon.ground_sprite:
 			sprite.z_index = -1
 		sprite.modulate.a = weapon.opacity
+		sprite.visible = false
 		add_child(sprite)
 		
-	if weapon.use_timer:
-		attackTimer = Timer.new()
-		attackTimer.autostart = true
-		attackTimer.wait_time = weapon.timer_delay
-		attackTimer.connect("timeout", Callable(self, "_timer_effect"))
-		add_child(attackTimer)
-	
 
 func _area_trigger(body):
 	if weapon.damage:
@@ -68,12 +66,22 @@ func _area_trigger(body):
 	if weapon.spawner:
 		target = body
 
-func _timer_effect():
-#	print("Timer: ", global_position)
-	for body in get_overlapping_bodies():
-		# Area effect when bodies inside area
-		if body.is_in_group("enemy"):
-			_area_trigger(body)
+func _physics_process(delta):
+	if not weapon.use_timer:
+		return
+	cooldown = maxf(cooldown - delta, 0.0)
+	pulse = minf(pulse + delta / PULSE_SECONDS, 1.0)
+	var enemies := get_overlapping_bodies().filter(
+		func(body): return body.is_in_group("enemy") and body.health > 0.0)
+	if cooldown <= 0.0 and not enemies.is_empty():
+		cooldown = weapon.timer_delay
+		pulse = 0.0
+		for enemy in enemies:
+			_area_trigger(enemy)
+	if sprite:
+		sprite.visible = pulse < 1.0 or not enemies.is_empty()
+		if sprite.material:
+			sprite.material.set_shader_parameter("pulse", pulse)
 
 func _attack_damage():
 	return weapon.damage.low + randi() % weapon.damage.add

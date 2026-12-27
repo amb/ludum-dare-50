@@ -7,7 +7,9 @@ var id := ""
 ## Script for weapons that work differently from the area attack in Weapon.gd
 @export var behavior: Script
 
+## Hits enemies the moment they enter the area
 @export var use_instant := true
+## Pulses when an enemy is in the area, at most once every timer_delay seconds
 @export var use_timer := false
 @export var timer_delay := 1.0
 
