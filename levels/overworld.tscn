@@ -40,6 +40,9 @@ map_source_path = NodePath("../../MapGenerator")
 [node name="Player" parent="Node2D"]
 starting_weapon = "firebolt"
 
+[node name="WeaponDrops" parent="Node2D/Player"]
+magnet_interval = 120.0
+
 [node name="PathFinder" parent="Node2D/Player"]
 djkTilesPaths = [NodePath("../../../Tiles Ground"), NodePath("../../Tiles Blocking"), NodePath("../../Tiles Objects")]
 around_obstacles = true

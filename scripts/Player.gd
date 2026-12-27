@@ -35,6 +35,7 @@ var upgradeIcons: Node
 var levelUpPanel: Node
 var hpBar: TextureProgressBar
 var expBar: ProgressBar
+var levelling := false
 signal death
 
 #var mainScene = load("res://default.tscn")
@@ -162,7 +163,9 @@ func _levelup():
 	stats.levelCap += 10
 	_update_level()
 	levelUpPanel.activate()
-	await levelUpPanel.panelFinished
+	# Closes by itself when there is nothing left to choose
+	if levelUpPanel.visible:
+		await levelUpPanel.panelFinished
 	
 	# After pause return here
 	_update_upgrade_icons()
@@ -188,10 +191,20 @@ func _levelup():
 		gem_pickup.scale.y = mods.pickup.value
 
 
+# Many gems can arrive at once, so the level ups wait for each other
 func addExperience(amount):
 	stats.experience += amount * modManager.mods.experience.value
-	if stats.experience > stats.levelCap:
+	_update_exp()
+	if levelling:
+		return
+	levelling = true
+	while stats.experience > stats.levelCap:
 		stats.experience -= stats.levelCap
-		_levelup()
-	expBar.value = stats.experience * 100.0 / stats.levelCap
+		await _levelup()
+		_update_exp()
+		# The buttons of the last menu are gone after this
+		await get_tree().process_frame
+	levelling = false
 
+func _update_exp():
+	expBar.value = stats.experience * 100.0 / stats.levelCap
