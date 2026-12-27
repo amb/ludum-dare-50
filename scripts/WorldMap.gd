@@ -16,6 +16,11 @@ const CHUNK = 16
 const LOAD_RADIUS = 2
 const UNLOAD_RADIUS = 3
 
+# A road that leaves another one and comes back to it is left out when the loop
+# would be shorter than this, in tiles
+const SHORTEST_ROAD_LOOP = 120
+const SIDES = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
+
 const NOTHING = -1
 const WATER = 0
 const DIRT = 1
@@ -162,6 +167,8 @@ func _generate_world() -> void:
 	rooms.clear()
 	_make_terrain()
 	_place_towns()
+	for town in towns:
+		_pave_square(town)
 	_connect_towns()
 	for town in towns:
 		_build_town(town)
@@ -244,7 +251,7 @@ func _make_road(from: Vector2i, to: Vector2i) -> void:
 	var legs := maxi(2, roundi(way.length() / 16.0))
 	var spot := Vector2i.ZERO
 	var heading := Vector2i(signi(int(way.x)), 0) if absf(way.x) > absf(way.y) else Vector2i(0, signi(int(way.y)))
-	_pave(from)
+	var path: Array[Vector2i] = [wrap_cell(from)]
 	for i in range(1, legs + 1):
 		var t := float(i) / legs
 		var goal := Vector2i((way * t + side * sin(t * PI * bends)).round())
@@ -258,19 +265,77 @@ func _make_road(from: Vector2i, to: Vector2i) -> void:
 				heading = Vector2i.ZERO
 				heading[leg_axis] = signi(goal[leg_axis] - spot[leg_axis])
 				spot += heading
-				_pave(from + spot)
+				path.append(wrap_cell(from + spot))
+	_pave_new_parts(_without_loops(path))
+
+# The shortest way through the cells of a path, for when it crosses itself
+func _without_loops(path: Array[Vector2i]) -> Array[Vector2i]:
+	var cells := {}
+	for cell in path:
+		cells[cell] = true
+	var steps := _steps_along(cells, path[-1])
+	var cell := path[0]
+	var result: Array[Vector2i] = [cell]
+	while cell != path[-1]:
+		for side in SIDES:
+			var next := wrap_cell(cell + side)
+			if steps.get(next, INF) < steps[cell]:
+				cell = next
+				break
+		result.append(cell)
+	return result
+
+# Paves a path, except for the parts that only leave a road to come back to it.
+# Running right next to a road counts as being on it.
+func _pave_new_parts(path: Array[Vector2i]) -> void:
+	var last := 0
+	for i in range(1, path.size()):
+		if not _touches_road(path[i]):
+			continue
+		var steps := _steps_along(roads, _road_at(path[i]))
+		if steps.get(_road_at(path[last]), INF) + i - last >= SHORTEST_ROAD_LOOP:
+			for j in range(last, i + 1):
+				_pave(path[j])
+		last = i
+
+func _touches_road(cell: Vector2i) -> bool:
+	return roads.has(_road_at(cell))
+
+# The cell itself if it has a road, or else a road next to it
+func _road_at(cell: Vector2i) -> Vector2i:
+	if not roads.has(wrap_cell(cell)):
+		for side in SIDES:
+			if roads.has(wrap_cell(cell + side)):
+				return wrap_cell(cell + side)
+	return wrap_cell(cell)
+
+# How many steps every cell is from the start, moving only on the given cells
+func _steps_along(cells: Dictionary, start: Vector2i) -> Dictionary:
+	var steps := {start: 0}
+	var queue: Array[Vector2i] = [start]
+	var i := 0
+	while i < queue.size():
+		var cell := queue[i]
+		i += 1
+		for side in SIDES:
+			var next := wrap_cell(cell + side)
+			if cells.has(next) and not steps.has(next):
+				steps[next] = steps[cell] + 1
+				queue.append(next)
+	return steps
 
 func _pave(cell: Vector2i) -> void:
 	# Roads go over water too, so every town can be reached
 	_set_grid_cell(groundGrid, cell.x, cell.y, ROAD)
 	roads[wrap_cell(cell)] = true
 
-func _build_town(town: Vector2i) -> void:
+func _pave_square(town: Vector2i) -> void:
 	for x in range(-4, 5):
 		for y in range(-4, 5):
 			if Vector2(x, y).length() < 4.5:
 				_pave(town + Vector2i(x, y))
 
+func _build_town(town: Vector2i) -> void:
 	rooms[town] = []
 	var wanted := rng.randi_range(5, 8)
 	for attempt in 300:
@@ -310,20 +375,20 @@ func _try_build_house(town: Vector2i, house: Rect2i) -> bool:
 	# And a path from it to the closest road: straight ahead, then one turn
 	var path: Array[Vector2i] = []
 	var spot := door + out
-	while not roads.has(wrap_cell(town + spot)):
+	while true:
 		if house.has_point(spot) or path.size() > town_radius * 2:
 			return false
 		if _get_grid_cell(blockingGrid, town.x + spot.x, town.y + spot.y) != NOTHING:
 			return false
 		path.append(spot)
+		if _touches_road(town + spot):
+			break
 		if out.x != 0 and spot.x != 0:
 			spot.x -= signi(spot.x)
 		elif spot.y != 0:
 			spot.y -= signi(spot.y)
 		else:
 			spot.x -= signi(spot.x)
-	if path.is_empty():
-		return false
 
 	for x in house.size.x:
 		for y in house.size.y:
