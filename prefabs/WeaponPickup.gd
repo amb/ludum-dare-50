@@ -1,6 +1,9 @@
 extends Area2D
 # A weapon lying on the ground. Walk over it to get it, before the water does.
 
+const MINIMAP_COLOR = Color("fbf236")
+const MINIMAP_FROM_AFAR = true
+
 var weaponName := ""
 var mapSource: Node
 var age := 0.0

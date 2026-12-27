@@ -7,7 +7,7 @@
 [sub_resource type="CircleShape2D" id="1"]
 radius = 8.0
 
-[node name="MagnetPickup" type="Area2D"]
+[node name="MagnetPickup" type="Area2D" groups=["minimap_drop"]]
 collision_layer = 32
 script = ExtResource("1")
 

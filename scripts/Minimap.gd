@@ -1,5 +1,8 @@
 extends Control
 # The world around the player, one pixel per tile. Wraps around like the world.
+# Important drops flash on it. They are in the group minimap_drop and have:
+#   MINIMAP_COLOR
+#   MINIMAP_FROM_AFAR, true to show at the edge when it is outside the map
 
 @export var map_source_path: NodePath
 @export var player_path: NodePath
@@ -17,11 +20,18 @@ extends Control
 @export var rock_color := Color("847e87")
 @export var player_color := Color.WHITE
 @export var frame_color := Color("222034")
+## Drops flash between this and their own color
+@export var flash_color := Color.WHITE
+
+## Seconds each color of a flashing drop is shown
+@export var flash_time := 0.25
 
 var mapSource: Node
 var player: Node2D
 var texture: ImageTexture
 var center := Vector2i.ZERO
+var flashAge := 0.0
+var flashing := false
 
 func _ready():
 	mapSource = get_node(map_source_path)
@@ -50,7 +60,12 @@ func _build_texture() -> void:
 	texture = ImageTexture.create_from_image(image)
 	queue_redraw()
 
-func _process(_delta):
+func _process(delta):
+	flashAge += delta
+	if flashAge >= flash_time:
+		flashAge = 0.0
+		flashing = not flashing
+		queue_redraw()
 	if not is_instance_valid(player):
 		return
 	var cell: Vector2i = mapSource.global_to_cell(player.global_position)
@@ -78,7 +93,20 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO, size).grow(pixel_size), frame_color)
 	for part in _get_parts():
 		draw_texture_rect_region(texture, part[0], part[1])
+	_draw_drops()
 	# The player, with an outline to stand out
 	var spot := Rect2(Vector2i(size) / pixel_size / 2 * pixel_size, Vector2.ONE * pixel_size)
 	draw_rect(spot.grow(pixel_size), frame_color)
 	draw_rect(spot, player_color)
+
+func _draw_drops() -> void:
+	var tiles := Vector2i(size) / pixel_size
+	for drop in get_tree().get_nodes_in_group("minimap_drop"):
+		var spot: Vector2i = mapSource.wrapped_delta(center, mapSource.global_to_cell(drop.global_position)) + tiles / 2
+		# Two pixels wide and an outline
+		var inside := spot.clamp(Vector2i.ONE, tiles - Vector2i(3, 3))
+		if spot != inside and not drop.MINIMAP_FROM_AFAR:
+			continue
+		var dot := Rect2(inside * pixel_size, Vector2.ONE * 2 * pixel_size)
+		draw_rect(dot.grow(pixel_size), frame_color)
+		draw_rect(dot, flash_color if flashing else drop.MINIMAP_COLOR)

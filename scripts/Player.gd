@@ -163,7 +163,7 @@ func _levelup():
 	stats.levelCap += 10
 	_update_level()
 	levelUpPanel.activate()
-	# Closes by itself when there is nothing left to choose
+	# Stays closed when there are not at least two upgrades to choose from
 	if levelUpPanel.visible:
 		await levelUpPanel.panelFinished
 	

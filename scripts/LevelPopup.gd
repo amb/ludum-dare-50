@@ -17,9 +17,12 @@ func _ready():
 #	mutex = Mutex.new()
 
 func _button_press(foo):
+	_choose(foo)
+	_deactivate()
+
+func _choose(foo):
 	modManager.powerupMod(foo)
 	get_tree().call_group("run_recorder", "upgrade_chosen", offered.duplicate(), foo)
-	_deactivate()
 
 func _get_big_icon(icon: Texture2D) -> Texture2D:
 	var texture := ImageTexture.create_from_image(icon.get_image())
@@ -28,15 +31,22 @@ func _get_big_icon(icon: Texture2D) -> Texture2D:
 
 func activate():
 #	mutex.lock()
-	get_tree().paused = true
-	visible = true
-	
 	# Pick random mods
 	var mods = modManager.getPowerupNames()
 	var picked = mods.keys()
 	picked.shuffle()
 	picked = picked.slice(0, 3)
 	offered.assign(picked)
+	
+	# Nothing to choose from, so the menu stays closed
+	if picked.is_empty():
+		return
+	if picked.size() == 1:
+		_choose(picked[0])
+		return
+	
+	get_tree().paused = true
+	visible = true
 	
 	# Create buttons
 #	var box_width = 0.0
@@ -62,10 +72,7 @@ func activate():
 #	self.rect_min_size.x = box_width + 40
 #	print(total_height + 20, ", ", box_width + 40)
 	# Not by name, buttons of the last menu with the same name can still be around
-	if first:
-		first.grab_focus()
-	else:
-		_deactivate()
+	first.grab_focus()
 
 func _deactivate():
 	for child in vbox_container.get_children():

@@ -1,6 +1,9 @@
 extends Area2D
 # An item that lets an upgrade go past its highest level. Walk over it to get it.
 
+const MINIMAP_COLOR = Color("d77bba")
+const MINIMAP_FROM_AFAR = false
+
 var upgrade := ""
 var amount := 1
 var icon: Texture2D

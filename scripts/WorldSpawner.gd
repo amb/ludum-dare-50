@@ -7,10 +7,10 @@ extends "res://scripts/SimpleSpawner.gd"
 @export var start_interval := 2.0
 @export var shortest_interval := 0.25
 @export var max_enemies := 40
-@export var more_enemies_per_minute := 20
-## Extra health for every minute survived, on top of the minute before: 0.2 is
-## 1.2 * 1.2 * 1.2 times the type's own health after three. Only for new enemies.
-@export var health_growth := 0.2
+@export var more_enemies_per_minute := 40
+## Extra health for every minute survived, on top of the minute before: 0.44 is
+## 1.44 * 1.44 * 1.44 times the type's own health after three. Only for new enemies.
+@export var health_growth := 0.44
 
 # In tiles from the player. The view reaches 16 x 10 tiles.
 const VIEW = Vector2i(18, 12)

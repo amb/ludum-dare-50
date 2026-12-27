@@ -1,6 +1,9 @@
 extends Area2D
 # Pulls in every gem there is, however far away. Walk over it to use it.
 
+const MINIMAP_COLOR = Color("ff4040")
+const MINIMAP_FROM_AFAR = true
+
 var age := 0.0
 
 func _process(delta):
