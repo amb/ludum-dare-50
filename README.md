@@ -17,7 +17,6 @@ Ludum Dare 50 entry built with Godot 4.7.
 | `weapons/`   | Weapon scenes and scripts         |
 | `mods/`      | Level-up upgrade definitions      |
 | `resources/` | Player stats and enemy difficulty |
-| `tests/`     | Headless gameplay tests           |
 | `locale/`    | Localization / translation files  |
 
 Main scene: `global/SceneChanger.tscn`
@@ -46,15 +45,6 @@ See the skill documentation at `.pi/skills/godot/SKILL.md` for usage details.
 The pi-godot extension source lives at [`~/Code/godot/agent/`](../agent/).  
 The delivery plan and package manifest are maintained there.  
 Edits to the `.pi/` directory here should be mirrored back to that source project.
-
-## Tests
-
-A few quick checks that tiles, movement, water and level-ups still behave like the
-original Godot 3 game. No window is opened:
-
-```bash
-./test.sh
-```
 
 ## Exporting
 
