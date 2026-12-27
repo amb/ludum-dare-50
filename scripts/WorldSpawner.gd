@@ -1,6 +1,8 @@
 extends "res://scripts/SimpleSpawner.gd"
 # Spawns enemies just outside the view, and removes the ones left far behind.
 
+## Which enemies show up, how often and from when
+@export var spawn_table: EnemySpawnTable
 ## Seconds between enemies at the start. Halves every two minutes.
 @export var start_interval := 2.0
 @export var shortest_interval := 0.25
@@ -25,18 +27,38 @@ func _timeout():
 				enemy.queue_free()
 			else:
 				alive += 1
-	if alive >= max_enemies + int(more_enemies_per_minute * secs / 60.0):
+	var room := max_enemies + int(more_enemies_per_minute * secs / 60.0) - alive
+	if room <= 0:
 		return
 
 	var center: Vector2i = mapSource.global_to_cell(tracking.global_position)
 	for attempt in 20:
 		var offset := Vector2i(randi_range(-FARTHEST.x, FARTHEST.x), randi_range(-FARTHEST.y, FARTHEST.y))
-		if absi(offset.x) <= VIEW.x and absi(offset.y) <= VIEW.y:
-			continue
-		if mapSource.is_open_cell(center + offset):
-			var enemy = spawnItem.instantiate()
-			enemy.position = Vector2(center + offset) * 16.0 + Vector2(8, 8)
-			get_parent().add_child(enemy)
-			enemy.setAIDifficulty(int(secs / 60))
-			enemy.setTarget(tracking)
+		if _can_spawn(center, offset):
+			var spawn := spawn_table.pick(secs / 60.0) if spawn_table else null
+			var count := spawn.get_count(secs / 60.0) if spawn else 1
+			_spawn_group(spawn, mini(count, room), center, offset, int(secs / 60))
 			return
+
+func _can_spawn(center: Vector2i, offset: Vector2i) -> bool:
+	if absi(offset.x) <= VIEW.x and absi(offset.y) <= VIEW.y:
+		return false
+	return mapSource.is_open_cell(center + offset)
+
+# Swarms come from the same spot, spread over the free tiles around it
+func _spawn_group(spawn: EnemySpawn, count: int, center: Vector2i, offset: Vector2i, minute: int) -> void:
+	var cells: Array[Vector2i] = []
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			if Vector2i(x, y) != Vector2i.ZERO and _can_spawn(center, offset + Vector2i(x, y)):
+				cells.append(center + offset + Vector2i(x, y))
+	cells.shuffle()
+	cells.push_front(center + offset)
+	for i in count:
+		var enemy = spawnItem.instantiate()
+		if spawn:
+			enemy.type = spawn.type
+		enemy.position = Vector2(cells[i % cells.size()]) * 16.0 + Vector2(8, 8)
+		get_parent().add_child(enemy)
+		enemy.setAIDifficulty(minute)
+		enemy.setTarget(tracking)

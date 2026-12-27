@@ -235,6 +235,27 @@ func _global_to_tile(loc):
 	var tile_loc = ((loc - global_position) / tileWidthf).round()
 	return tile_loc + Vector2(djkSide, djkSide)
 		
+# Shortest way from every tile that has one, however winding
+func _grid_fill():
+	var queue := PackedInt32Array([djkSide + djkSide * djkWidth])
+	var next := 0
+	while next < queue.size():
+		var pos := queue[next]
+		next += 1
+		var value: int = djkPath[pos] - 1
+		if value <= 0:
+			return
+		for step in [-1, 1, -djkWidth, djkWidth]:
+			var near: int = pos + step
+			if djkPath[near] != 0 or blockingCells[near]:
+				continue
+			# The outermost tiles are not part of the grid
+			var x := near % djkWidth
+			if x == 0 or x == djkWidth - 1 or near < djkWidth or near >= djkWidth * (djkWidth - 1):
+				continue
+			djkPath[near] = value
+			queue.append(near)
+
 func _grid_djk_step(djk_grid, blocking_cells: Array[bool]):
 	var step = 1
 	for x in range(1, djkWidth-1):
@@ -354,8 +375,11 @@ func _grid_update_inner(_userdata):
 #		_grid_ray_center_step(djkPath, blockingCells)
 	
 	# Calculate paths, spread from known positions (non-zero)
-	for r in range(3):
-		_grid_djk_step(djkPath, blockingCells)
+	if around_obstacles:
+		_grid_fill()
+	else:
+		for r in range(3):
+			_grid_djk_step(djkPath, blockingCells)
 		
 	_grid_make_vectors(djkPath)
 

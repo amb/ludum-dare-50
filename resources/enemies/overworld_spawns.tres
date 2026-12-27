@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemySpawnTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/EnemySpawnTable.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/EnemySpawn.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/enemies/skeleton.tres" id="skeleton"]
+[ext_resource type="Resource" path="res://resources/enemies/rat.tres" id="rat"]
+[ext_resource type="Resource" path="res://resources/enemies/ogre.tres" id="ogre"]
+
+[sub_resource type="Resource" id="spawn_skeleton"]
+resource_name = "skeleton"
+script = ExtResource("2")
+type = ExtResource("skeleton")
+weight = 10.0
+from_minute = 0.0
+
+[sub_resource type="Resource" id="spawn_rat"]
+resource_name = "rat"
+script = ExtResource("2")
+type = ExtResource("rat")
+weight = 5.0
+from_minute = 1.0
+swarm_growth = 1.0
+max_swarm = 6
+
+[sub_resource type="Resource" id="spawn_ogre"]
+resource_name = "ogre"
+script = ExtResource("2")
+type = ExtResource("ogre")
+weight = 2.0
+from_minute = 2.0
+
+[resource]
+script = ExtResource("1")
+spawns = Array[ExtResource("2")]([SubResource("spawn_skeleton"), SubResource("spawn_rat"), SubResource("spawn_ogre")])

@@ -6,6 +6,8 @@ var health = 12.0
 
 var attackTarget
 var pathFinder
+# Has smelled or seen the player
+var hasScent := false
 @onready var touchingTarget = false
 
 enum EnemyState {IDLE, CHASING, TRACKING}
@@ -14,6 +16,8 @@ var _tracking_range : int = 5
 var _aggro_range : int = 10
 var _predict_move : float = 1.0
 
+## Set before adding to the world. The default is the one in the flood level.
+@export var type: EnemyType = preload("res://resources/enemies/flood_skeleton.tres")
 @export var difficulty_table: EnemyDifficultyTable = preload("res://resources/enemy_difficulty.tres")
 
 var seekTimer
@@ -34,11 +38,27 @@ var currentMaterial
 
 func setAIDifficulty(val):
 	var d := difficulty_table.get_level(val)
-	_tracking_range = d.tracking
-	_aggro_range = d.aggro
-	_predict_move = d.predict
-	movementForce = d.speed
+	_tracking_range = maxi(roundi(d.tracking * type.smell), type.nose)
+	_aggro_range = roundi(d.aggro * type.sight)
+	_predict_move = d.predict * type.prediction
+	# The table's speeds are forces for a damp of 2. Following the damp keeps
+	# the top speed the same for all agilities.
+	movementForce = d.speed * type.speed * type.agility / 2.0
 	_state = d.start_state
+
+func _apply_type():
+	health = type.health
+	mass = type.mass
+	linear_damp = type.agility
+	if type.loot:
+		lootDrop = type.loot
+	$Sprite2D.texture = type.texture
+	# Feet stay at the same height for all sizes
+	$Sprite2D.position.y = 1.0 - type.texture.get_height() / 2.0
+	# The scene's shape is shared by all enemies
+	var shape := CircleShape2D.new()
+	shape.radius = type.radius
+	$CollisionShape2D.shape = shape
 
 func _death():
 	set_deferred("disabled", true)
@@ -78,6 +98,8 @@ func setTarget(target):
 		pathFinder = attackTarget.get_node("PathFinder")
 
 func _ready():
+	_apply_type()
+
 	seekTimer = Timer.new()
 	seekTimer.autostart = true
 	seekTimer.wait_time = SEEK_TIME
@@ -86,7 +108,7 @@ func _ready():
 	
 	attackTick = Timer.new()
 	attackTick.autostart = true
-	attackTick.wait_time = 0.5
+	attackTick.wait_time = type.attack_interval
 	attackTick.connect("timeout", Callable(self, "_attackTick"))
 	add_child(attackTick)
 #
@@ -106,7 +128,7 @@ func multiplyDifficulty(mm):
 func _attackTick():
 	if touchingTarget and is_instance_valid(attackTarget):
 		var direction = attackTarget.global_position - global_position
-		attackTarget.takeDamage(1.0, direction)
+		attackTarget.takeDamage(type.damage, direction)
 		attackTick.start(0)
 	
 func _seekTarget():
@@ -130,11 +152,19 @@ func _seekTarget():
 	# TODO: magic numbers
 	var tracking_distance = 99 - pathFinder.get_grid_value(pos)
 	var going_around := false
-	
+
+	if _state == EnemyState.CHASING or (type.nose > 0 and tracking_distance <= type.nose):
+		hasScent = true
+	elif _state == EnemyState.IDLE:
+		hasScent = false
+	var tracking_range := maxi(_tracking_range, type.follow_range) if hasScent else _tracking_range
+
 	match _state:
 		EnemyState.IDLE:
 			if player_in_sight and _aggro_range * 16.0 > dlen:
 				_state = EnemyState.CHASING
+			elif type.nose > 0 and tracking_distance <= type.nose:
+				_state = EnemyState.TRACKING
 			else:
 				movementVector = Vector2(randf()*2.0-1.0, randf()*2.0-1.0).normalized() * totalForce
 			
@@ -153,7 +183,7 @@ func _seekTarget():
 			if nextMove != Vector2.ZERO:
 				movementVector = nextMove * totalForce
 			
-			if not player_in_sight and _tracking_range < tracking_distance:
+			if not player_in_sight and tracking_range < tracking_distance:
 				_state = EnemyState.IDLE
 				
 			if player_in_sight:
@@ -192,7 +222,7 @@ func _seekTarget():
 				movementVector = move * totalForce
 				lastSeen = Time.get_ticks_msec()
 				
-			elif tracking_distance < _tracking_range:
+			elif tracking_distance < tracking_range:
 				_state = EnemyState.TRACKING
 			
 			elif Time.get_ticks_msec() - lastSeen > 3000:
