@@ -5,6 +5,8 @@ extends "res://scripts/MapGenerator.gd"
 # and the collisions that come with them, are only painted in chunks near the
 # player, so the player never has to be moved at the map edge.
 
+signal world_generated
+
 const WORLD_SIZE = 256
 const TILE = 16
 const WORLD_PIXELS = WORLD_SIZE * TILE
@@ -148,6 +150,7 @@ func _generate_world() -> void:
 	for town in towns:
 		_build_town(town)
 	_grow_objects()
+	world_generated.emit()
 
 func _noise(frequency: float) -> PackedByteArray:
 	var noise := FastNoiseLite.new()

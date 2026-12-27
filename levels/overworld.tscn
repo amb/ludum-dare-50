@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://prefabs/Enemy.tscn" id="5"]
 [ext_resource type="Resource" path="res://resources/enemies/overworld_spawns.tres" id="6"]
 [ext_resource type="Script" path="res://scripts/FloatingText.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/Minimap.gd" id="8"]
 
 [node name="Root" instance=ExtResource("1")]
 
@@ -38,3 +39,30 @@ around_obstacles = true
 [node name="FloatingText" type="Node2D" parent="."]
 z_index = 100
 script = ExtResource("7")
+
+[node name="WeaponsBar" parent="CanvasLayer/Control"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -192.0
+offset_top = -52.0
+offset_right = -104.0
+offset_bottom = -34.0
+
+[node name="HBoxContainer" parent="CanvasLayer/Control/WeaponsBar"]
+size_flags_horizontal = 3
+alignment = 2
+
+[node name="Minimap" type="Control" parent="CanvasLayer/Control"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -176.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 176.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("8")
+map_source_path = NodePath("../../../MapGenerator")
+player_path = NodePath("../../../Node2D/Player")
