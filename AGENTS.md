@@ -1,4 +1,3 @@
-- Use tilth instead of cat or read
 - Use godot_warnings instead of godot, if it launches a window and needs user interaction
 - **`README.md`** — Project entry point. Start here for project structure and tool overview.
 - **`.pi/`** — Contains pi coding agent extensions (`extensions/godot/`) and skills (`skills/godot/SKILL.md`). Tools: `godot_check`, `godot_test`, `godot_scene_info`, `godot_warnings`.

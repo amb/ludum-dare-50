@@ -12,12 +12,20 @@ radius = 5.0
 [sub_resource type="CircleShape2D" id=3]
 radius = 3.16228
 
-[sub_resource type="CircleShape2D" id=4]
-radius = 10.0
+[sub_resource type="PhysicsMaterial" id=2]
+friction = 0.1
 
-[node name="EnemyMob" type="CharacterBody2D" groups=["enemy"]]
+[node name="EnemyMob" type="RigidBody2D" groups=["enemy"]]
 collision_layer = 2
 collision_mask = 15
+physics_material_override = SubResource( 2 )
+gravity_scale = 0.0
+can_sleep = false
+lock_rotation = true
+max_contacts_reported = 4
+contact_monitor = true
+linear_damp_mode = 1
+linear_damp = 2.0
 script = ExtResource( 2 )
 lootDrop = ExtResource( 4 )
 
@@ -30,16 +38,18 @@ frame = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." groups=["enemy"]]
 shape = SubResource( 1 )
 
-[node name="AttackArea" type="Area2D" parent="."]
-collision_mask = 1
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
-shape = SubResource( 4 )
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource( 3 )
 
 [node name="Sprite2D" type="Sprite2D" parent="." groups=["enemy"]]
 material = ExtResource( 6 )
 position = Vector2( 1, -7 )
 texture = ExtResource( 1 )
 
-[connection signal="body_entered" from="AttackArea" to="." method="_on_EnemyMob_body_entered"]
-[connection signal="body_exited" from="AttackArea" to="." method="_on_EnemyMob_body_exited"]
+[connection signal="body_entered" from="." to="." method="_on_EnemyMob_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_EnemyMob_body_exited"]
+[connection signal="body_entered" from="Area2D" to="." method="_on_Area2D_body_entered"]

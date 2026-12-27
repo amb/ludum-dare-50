@@ -77,4 +77,3 @@ func _on_Gem_area_entered(area):
 		_player_pickup($"../Player")
 		
 	
-

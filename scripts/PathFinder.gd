@@ -32,7 +32,6 @@ var target_position : Vector2
 
 var blocker_tiles
 var blockingCells: Array[bool]
-var lastTargetTile := Vector2i(999999, 999999)
 
 var debugMoves
 var debugOrigins
@@ -70,9 +69,13 @@ func _ready():
 		djkDirection.append(Vector2.ZERO)
 		blockingCells.append(false)
 		
-	# Godot 4 tile shape APIs changed; treat any occupied cell in pathfinding
-	# collision maps as blocking.
+	# Get all tile sources with collision shapes, use those to block path
 	blocker_tiles = {}
+	var tset: TileSet = djkTiles[0].tile_set
+	for i in tset.get_source_count():
+		var source_id = tset.get_source_id(i)
+		if _source_has_collision(tset, tset.get_source(source_id)):
+			blocker_tiles[source_id] = true
 			
 	debugMoves = []
 	debugOrigins = []
@@ -90,6 +93,14 @@ func _ready():
 		tickTimer.connect("timeout", Callable(self, "_grid_update_tick"))
 		add_child(tickTimer)
 	
+func _source_has_collision(tset: TileSet, source: TileSetAtlasSource) -> bool:
+	for t in source.get_tiles_count():
+		var data = source.get_tile_data(source.get_tile_id(t), 0)
+		for layer in tset.get_physics_layers_count():
+			if data.get_collision_polygons_count(layer) > 0:
+				return true
+	return false
+
 func get_grid_value(loc) -> int:
 	var tl = _global_to_tile(loc)
 	if tl.x >= 1 and tl.x < djkWidth-1 and tl.y >= 1 and tl.y < djkWidth-1:
@@ -261,16 +272,13 @@ func _grid_update_thread(userdata):
 		OS.delay_msec(200)
 		
 func _grid_update_inner(_userdata):
-	# Update DJK grid for pathfinding calculations only when the target moves to
-	# another tile. Enemies can keep using the previous flow field between moves.
+	# Update DJK grid for pathfinding calculations. Done on every tick because the
+	# rising water changes the map even when the target stands still.
 	target_position = target.global_position
 	var target_tile = Vector2i(
 		int(floor((target_position.x - djkTiles[0].global_position.x) / tileWidthf)),
 		int(floor((target_position.y - djkTiles[0].global_position.y) / tileWidthf))
 	)
-	if target_tile == lastTargetTile:
-		return
-	lastTargetTile = target_tile
 	
 	var tile_x = target_tile.x - djkSide
 	var tile_y = target_tile.y - djkSide
@@ -291,7 +299,7 @@ func _grid_update_inner(_userdata):
 				if blockingCells[pos]:
 					continue
 				var cell = djkTiles[dt].get_cell_source_id(Vector2i(x + tile_x, y + tile_y))
-				if cell != -1:
+				if blocker_tiles.has(cell):
 					blockingCells[pos] = true
 
 	# ... but margin introduces troubles in starting the pathfind

@@ -1,3 +1,4 @@
+.DS_Store
 .godot/
 # Godot 4 script UID files are stable resource identifiers and should be committed.
 # Ignore any other legacy/generated .uid files unless explicitly unignored later.

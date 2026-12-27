@@ -25,7 +25,7 @@ func activate():
 	var mods = modManager.getPowerupNames()
 	var picked = mods.keys()
 	picked.shuffle()
-	picked = picked.slice(0, 2)
+	picked = picked.slice(0, 3)
 	
 	# Create buttons
 #	var box_width = 0.0
@@ -64,5 +64,3 @@ func _input(ev):
 		if ev is InputEventKey and ev.pressed and \
 		ev.keycode == KEY_ESCAPE and not ev.echo:
 			_deactivate()
-
-

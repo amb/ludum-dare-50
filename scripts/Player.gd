@@ -55,6 +55,8 @@ func get_input():
 		movementVector.y -= 1
 		
 	movementVector = movementVector.normalized() * stats.movementSpeed
+	if inWater:
+		movementVector *= 0.5
 
 func setTargetLocation(newLoc):
 	# Pathfinding here, therefore separate function
@@ -192,10 +194,3 @@ func addExperience(amount):
 		_levelup()
 	textDump.setText(tr("Exp"), "%.2f" % [stats.experience*100.0 / stats.levelCap])
 
-func _on_Area2D_body_entered(_body):
-	# Water is checked explicitly from MapGenerator now.
-	pass
-
-func _on_Area2D_body_exited(_body):
-	# Water is checked explicitly from MapGenerator now.
-	pass

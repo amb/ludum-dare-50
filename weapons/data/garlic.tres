@@ -8,7 +8,7 @@
 script = ExtResource("3")
 low = 3
 add = 3
-knockback = 2.0
+knockback = 0.5
 
 [resource]
 script = ExtResource("1")

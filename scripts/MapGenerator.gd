@@ -18,16 +18,34 @@ var blockingGrid: Array = []
 var mapUpdateTick: Timer
 var cellsNextToWater: Dictionary = {}
 var cellsNextToWaterList: Array[Vector2i] = []
-var waterUpdateCells: Array[Vector2i] = []
 
-const TILE_ATLAS_OFFSETS = {
-	0: Vector2i(0, 3),   # water
+# Atlas coordinates for tiles that are not autotiled, and the fallback (the
+# Godot 3 "icon" tile) for autotiles with no variant for a given neighbourhood.
+const DEFAULT_ATLAS_COORDS = {
+	0: Vector2i(4, 3),   # water
 	1: Vector2i(0, 0),   # dirt/base
-	2: Vector2i(9, 2),   # grass/vegetation
-	3: Vector2i(9, 8),
-	4: Vector2i(8, 8),   # room/floor alternatives
-	5: Vector2i(0, 12),  # wall
+	2: Vector2i(12, 4),  # grass/vegetation
+	4: Vector2i(8, 8),   # room floor
+	5: Vector2i(1, 12),  # wall
 }
+
+# Peering bits, using the same values as Godot 3 autotile bitmasks.
+const PEERING_BITS = {
+	TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER: 1,
+	TileSet.CELL_NEIGHBOR_TOP_SIDE: 2,
+	TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER: 4,
+	TileSet.CELL_NEIGHBOR_LEFT_SIDE: 8,
+	TileSet.CELL_NEIGHBOR_RIGHT_SIDE: 32,
+	TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER: 64,
+	TileSet.CELL_NEIGHBOR_BOTTOM_SIDE: 128,
+	TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER: 256,
+}
+const CORNER_BITS = 1 | 4 | 64 | 256
+
+# Autotile source id -> {neighbour bitmask -> atlas coords}
+var autotileVariants: Dictionary = {}
+# Autotile source ids that only match corners (Godot 3 "2x2" mode)
+var cornerOnlySources: Dictionary = {}
 
 func _make_grid(value: int) -> Array:
 	var grid := []
@@ -51,35 +69,76 @@ func _get_grid_cell(grid: Array, x, y) -> int:
 		return -1
 	return grid[ix][iy]
 
-func _set_layer_cell(tmap: TileMapLayer, coords: Vector2i, tile_id: int) -> void:
+func _build_autotile_variants() -> void:
+	autotileVariants.clear()
+	cornerOnlySources.clear()
+	for i in range(map_tileset.get_source_count()):
+		var source_id := map_tileset.get_source_id(i)
+		var source := map_tileset.get_source(source_id) as TileSetAtlasSource
+		var variants := {}
+		for t in range(source.get_tiles_count()):
+			var coords := source.get_tile_id(t)
+			var data := source.get_tile_data(coords, 0)
+			if data.terrain_set < 0 or data.terrain < 0:
+				continue
+			if map_tileset.get_terrain_set_mode(data.terrain_set) == TileSet.TERRAIN_MODE_MATCH_CORNERS:
+				cornerOnlySources[source_id] = true
+			var mask := 0
+			for neighbour in PEERING_BITS:
+				if data.is_valid_terrain_peering_bit(neighbour) and data.get_terrain_peering_bit(neighbour) == data.terrain:
+					mask |= PEERING_BITS[neighbour]
+			variants[mask] = coords
+		if not variants.is_empty():
+			autotileVariants[source_id] = variants
+
+# Same rules as Godot 3 autotiling: neighbours match when they have the same
+# tile id, and a corner only counts when both sides next to it match too.
+# Unlike set_cells_terrain_connect() this never changes any other cell.
+func _get_autotile_mask(grid: Array, x: int, y: int, tile_id: int) -> int:
+	var top := _get_grid_cell(grid, x, y - 1) == tile_id
+	var bottom := _get_grid_cell(grid, x, y + 1) == tile_id
+	var left := _get_grid_cell(grid, x - 1, y) == tile_id
+	var right := _get_grid_cell(grid, x + 1, y) == tile_id
+	var mask := 0
+	if top:
+		mask |= 2
+	if left:
+		mask |= 8
+	if right:
+		mask |= 32
+	if bottom:
+		mask |= 128
+	if top and left and _get_grid_cell(grid, x - 1, y - 1) == tile_id:
+		mask |= 1
+	if top and right and _get_grid_cell(grid, x + 1, y - 1) == tile_id:
+		mask |= 4
+	if bottom and left and _get_grid_cell(grid, x - 1, y + 1) == tile_id:
+		mask |= 64
+	if bottom and right and _get_grid_cell(grid, x + 1, y + 1) == tile_id:
+		mask |= 256
+	if cornerOnlySources.has(tile_id):
+		mask &= CORNER_BITS
+	return mask
+
+func _render_cell(grid: Array, tmap: TileMapLayer, x: int, y: int) -> void:
+	if x < 0 or y < 0 or x >= mapSize or y >= mapSize:
+		return
+	var coords := Vector2i(x, y)
+	var tile_id: int = grid[x][y]
 	if tile_id < 0:
 		tmap.erase_cell(coords)
-	else:
-		tmap.set_cell(coords, tile_id, TILE_ATLAS_OFFSETS.get(tile_id, Vector2i.ZERO))
+		return
+	var atlas_coords: Vector2i = DEFAULT_ATLAS_COORDS.get(tile_id, Vector2i.ZERO)
+	if autotileVariants.has(tile_id):
+		atlas_coords = autotileVariants[tile_id].get(_get_autotile_mask(grid, x, y, tile_id), atlas_coords)
+	if tmap.get_cell_source_id(coords) != tile_id or tmap.get_cell_atlas_coords(coords) != atlas_coords:
+		tmap.set_cell(coords, tile_id, atlas_coords)
 
 func _render_grid_to_layer(grid: Array, tmap: TileMapLayer) -> void:
 	tmap.clear()
-	var water_cells: Array[Vector2i] = []
-	var grass_cells: Array[Vector2i] = []
-	var wall_cells: Array[Vector2i] = []
-	for x in range(1, mapSize - 1):
-		for y in range(1, mapSize - 1):
-			var tile_id := int(grid[x][y])
-			var coords := Vector2i(x, y)
-			_set_layer_cell(tmap, coords, tile_id)
-			if tile_id == 0:
-				water_cells.append(coords)
-			elif tile_id == 2:
-				grass_cells.append(coords)
-			elif tile_id == 5:
-				wall_cells.append(coords)
-	if water_cells.size() > 0:
-		tmap.set_cells_terrain_connect(water_cells, 0, 0, false)
-	if grass_cells.size() > 0:
-		tmap.set_cells_terrain_connect(grass_cells, 1, 0, false)
-	if wall_cells.size() > 0:
-		tmap.set_cells_terrain_connect(wall_cells, 2, 0, false)
-	tmap.update_internals()
+	for x in range(mapSize):
+		for y in range(mapSize):
+			_render_cell(grid, tmap, x, y)
 
 func _get_grid_neighbours(grid: Array, x: int, y: int) -> Array:
 	return [
@@ -268,6 +327,7 @@ func _ready():
 	if map_tileset == null:
 		push_error("MapGenerator requires a Godot 4 TileSet resource.")
 		return
+	_build_autotile_variants()
 	tilesBase.tile_set = map_tileset
 	tilesGround.tile_set = map_tileset
 	tilesBlocking.tile_set = map_tileset
@@ -283,44 +343,13 @@ func _ready():
 	mapUpdateTick.connect("timeout", Callable(self, "_map_update_tick"))
 	add_child(mapUpdateTick)
 
-func _is_spawn_safe_cell(cell: Vector2i) -> bool:
-	if cell.x < 0 or cell.y < 0 or cell.x >= mapSize or cell.y >= mapSize:
-		return false
-	if groundGrid[cell.x][cell.y] == 0:
-		return false
-	if blockingGrid[cell.x][cell.y] != -1:
-		return false
-	for offset in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
-		var neighbour: Vector2i = cell + offset
-		if neighbour.x < 0 or neighbour.y < 0 or neighbour.x >= mapSize or neighbour.y >= mapSize:
-			return false
-		if groundGrid[neighbour.x][neighbour.y] == 0:
-			return false
-	return true
-
 func get_spawn_positions_near_water() -> Array:
+	# Enemies crawl out of the shoreline
 	var res := []
-	var fallback := []
 	var tile_size := tilesBase.tile_set.tile_size.x
 	for c in cellsNextToWaterList:
-		if groundGrid[c.x][c.y] == 0:
-			continue
-		var away_from_water := Vector2i.ZERO
-		for offset in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
-			var neighbour: Vector2i = c + offset
-			if neighbour.x < 0 or neighbour.y < 0 or neighbour.x >= mapSize or neighbour.y >= mapSize or groundGrid[neighbour.x][neighbour.y] == 0:
-				away_from_water -= offset
-		if away_from_water != Vector2i.ZERO:
-			away_from_water = away_from_water.sign()
-			for distance in [2, 1]:
-				var spawn_cell: Vector2i = c + away_from_water * distance
-				if _is_spawn_safe_cell(spawn_cell):
-					res.append(Vector2(spawn_cell) * tile_size + tilesBase.position)
-					break
-		if _is_spawn_safe_cell(c):
-			fallback.append(Vector2(c) * tile_size + tilesBase.position)
-	if res.is_empty():
-		return fallback
+		if blockingGrid[c.x][c.y] == -1:
+			res.append(Vector2(c) * tile_size + tilesBase.position)
 	return res
 
 func getWaterCells() -> Array:
@@ -334,23 +363,24 @@ func is_water_at_global_position(pos: Vector2) -> bool:
 	return groundGrid[cell.x][cell.y] == 0
 
 func _map_update_tick() -> void:
-	waterUpdateCells.clear()
-	if cellsNextToWaterList.size() > 0:
-		var kk := cellsNextToWaterList[randi() % cellsNextToWaterList.size()]
-		groundGrid[kk.x][kk.y] = 0
-		blockingGrid[kk.x][kk.y] = -1
-		_set_layer_cell(tilesGround, kk, 0)
-		_set_layer_cell(tilesBlocking, kk, -1)
-		waterUpdateCells.append(kk)
-		_remove_water_frontier_cell(kk)
+	if cellsNextToWaterList.is_empty():
+		return
+	var kk := cellsNextToWaterList[randi() % cellsNextToWaterList.size()]
+	groundGrid[kk.x][kk.y] = 0
+	blockingGrid[kk.x][kk.y] = -1
+	tilesBlocking.erase_cell(kk)
+	_remove_water_frontier_cell(kk)
 
-		for offset in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
-			var neighbour: Vector2i = kk + offset
-			if neighbour.x >= 0 and neighbour.y >= 0 and neighbour.x < mapSize and neighbour.y < mapSize and groundGrid[neighbour.x][neighbour.y] != 0:
-				_add_water_frontier_cell(neighbour)
-			waterUpdateCells.append(neighbour)
-		tilesGround.set_cells_terrain_connect(waterUpdateCells, 0, 0, false)
-		tilesGround.update_internals()
+	for offset in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+		var neighbour: Vector2i = kk + offset
+		# Outside the map reads as -1, and is skipped by _add_water_frontier_cell
+		if _get_grid_cell(groundGrid, neighbour.x, neighbour.y) != 0:
+			_add_water_frontier_cell(neighbour)
+
+	# Only the look of the surrounding tiles changes, not what they are
+	for x in range(kk.x - 1, kk.x + 2):
+		for y in range(kk.y - 1, kk.y + 2):
+			_render_cell(groundGrid, tilesGround, x, y)
 
 func create_new_map(min_range, max_range, iterations) -> void:
 	_generate_new_map(min_range, max_range, iterations)

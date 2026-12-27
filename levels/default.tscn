@@ -16,10 +16,10 @@
 [ext_resource type="AudioStream" uid="uid://c4hpio673msxt" path="res://audio/hit.sfxr" id="14"]
 [ext_resource type="Texture2D" uid="uid://n3kn6nwkqtnx" path="res://assets/hp_bar_over.png" id="15"]
 [ext_resource type="Texture2D" uid="uid://b3rbgj7gvr1t1" path="res://assets/floor_shadow.png" id="16"]
-[ext_resource type="Theme" path="res://theme_gui.tres" id="17"]
+[ext_resource type="Theme" uid="uid://p5rinmro568v" path="res://theme_gui.tres" id="17"]
 [ext_resource type="Script" uid="uid://chqmvu3bmfq0a" path="res://scripts/PathFinder.gd" id="18"]
 [ext_resource type="Texture2D" uid="uid://rhgtp3414i4h" path="res://assets/water_tile.png" id="19"]
-[ext_resource type="TileSet" path="res://assets/map_tileset.tres" id="20"]
+[ext_resource type="TileSet" uid="uid://dne1to0pihfgp" path="res://assets/map_tileset.tres" id="20"]
 
 [sub_resource type="Shader" id="87"]
 code = "shader_type canvas_item;
@@ -169,6 +169,7 @@ libraries/ = SubResource("AnimationLibrary_12hh7")
 autoplay = &"water_flow"
 
 [node name="Node2D" type="Node2D" parent="." unique_id=2061790837]
+y_sort_enabled = true
 
 [node name="Tiles Blocking" type="TileMapLayer" parent="Node2D" unique_id=652449326 groups=["world"]]
 z_index = -100
@@ -182,7 +183,7 @@ tracking_path = NodePath("../Player")
 map_source_path = NodePath("../../MapGenerator")
 
 [node name="Player" type="CharacterBody2D" parent="Node2D" unique_id=625193948]
-collision_mask = 51
+collision_mask = 113
 script = ExtResource("5")
 path_finder_path = NodePath("PathFinder")
 mod_manager_path = NodePath("../../ModManager")
@@ -194,7 +195,7 @@ map_source_path = NodePath("../../MapGenerator")
 [node name="PathFinder" type="Node2D" parent="Node2D/Player" unique_id=244427804]
 script = ExtResource("18")
 djkSide = 17
-djkTilesPaths = [NodePath("../../Tiles Blocking")]
+djkTilesPaths = [NodePath("../../../Tiles Ground"), NodePath("../../Tiles Blocking")]
 
 [node name="CameraLock" type="RemoteTransform2D" parent="Node2D/Player" unique_id=2001360839]
 remote_path = NodePath("../../../Camera2D")
@@ -252,6 +253,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme = ExtResource("17")
 
 [node name="HBoxContainer" type="VBoxContainer" parent="CanvasLayer/Control" unique_id=2135935670]
@@ -265,8 +268,8 @@ theme = ExtResource("17")
 
 [node name="Panel2" type="Panel" parent="CanvasLayer/Control/HBoxContainer" unique_id=1269215637]
 self_modulate = Color(1, 1, 1, 0.501961)
-clip_contents = true
 custom_minimum_size = Vector2(0, 90)
+clip_contents = true
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Control/HBoxContainer/Panel2" unique_id=886014992]
