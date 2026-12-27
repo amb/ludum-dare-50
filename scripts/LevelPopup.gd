@@ -37,6 +37,7 @@ func activate():
 		var new_button = Button.new()
 		vbox_container.add_child(new_button)
 		new_button.text = mods[m]
+		new_button.icon = modManager.mods[m].icon
 		new_button.name = m
 		new_button.connect("pressed", Callable(self, "_button_press").bind(m))
 #		total_height += new_button.size.y

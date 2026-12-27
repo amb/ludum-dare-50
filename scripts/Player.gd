@@ -22,6 +22,7 @@ var updateTimer: Timer
 @export var text_dump_path: NodePath
 @export var level_up_panel_path: NodePath
 @export var hp_bar_path: NodePath
+@export var exp_bar_path: NodePath
 @export var map_source_path: NodePath
 @export var weapons_bar_path: NodePath
 @export var starting_weapon := "garlic"
@@ -31,6 +32,7 @@ var mapSource: Node
 var textDump: Node
 var levelUpPanel: Node
 var hpBar: TextureProgressBar
+var expBar: ProgressBar
 signal death
 
 #var mainScene = load("res://default.tscn")
@@ -64,6 +66,7 @@ func _ready():
 	textDump = get_node(text_dump_path)
 	levelUpPanel = get_node(level_up_panel_path)
 	hpBar = get_node(hp_bar_path) as TextureProgressBar
+	expBar = get_node(exp_bar_path) as ProgressBar
 	modManager = get_node(mod_manager_path)
 	mapSource = get_node(map_source_path)
 	
@@ -74,6 +77,8 @@ func _ready():
 	add_child(updateTimer)
 	
 	_update_hp()
+	# Before the time, which shows up under it
+	textDump.setText(tr("Level"), stats.level)
 	
 	addWeapon(starting_weapon)
 
@@ -148,7 +153,7 @@ func _levelup():
 	
 	# After pause return here
 	for i in modManager.getActivatedMods():
-		textDump.setText(i[0].capitalize(), str(i[1].value))
+		textDump.setIcon(i[0], i[1].icon, i[1].get_bonus_text())
 		
 	var mods = modManager.mods
 		
@@ -176,5 +181,5 @@ func addExperience(amount):
 	if stats.experience > stats.levelCap:
 		stats.experience -= stats.levelCap
 		_levelup()
-	textDump.setText(tr("Exp"), "%.2f" % [stats.experience*100.0 / stats.levelCap])
+	expBar.value = stats.experience * 100.0 / stats.levelCap
 

@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="ModData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ModData.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://2jp7w4fj16sg" path="res://assets/pixel_icons/43.tga.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = "range"
 description = "Increase range"
+icon = ExtResource("2")
 increase = 0.1
 max_level = 4
 needs_ranged_weapon = true

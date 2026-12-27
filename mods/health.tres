@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="ModData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ModData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ModData.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cue443ikkwfp6" path="res://assets/pixel_icons/37.tga.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = "health"
 description = "Health pickup"
+icon = ExtResource("2")
 multiply = 1.0
 increase = 1.0
 level = 0

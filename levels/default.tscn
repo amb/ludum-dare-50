@@ -23,6 +23,17 @@
 [ext_resource type="Script" uid="uid://c11g6qp6gmqlh" path="res://scripts/WeaponsBar.gd" id="22"]
 [ext_resource type="Texture2D" uid="uid://bqcm7k3kba46a" path="res://assets/frame16.png" id="23"]
 
+[sub_resource type="StyleBoxFlat" id="exp_bar_back"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="exp_bar_fill"]
+bg_color = Color(0.35686275, 0.43137255, 0.88235295, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+
 [sub_resource type="Shader" id="87"]
 code = "shader_type canvas_item;
 uniform sampler2D tex_water : source_color;
@@ -188,6 +199,7 @@ script = ExtResource("5")
 path_finder_path = NodePath("PathFinder")
 mod_manager_path = NodePath("../../ModManager")
 text_dump_path = NodePath("../../CanvasLayer/Control/PanelContainer/RandomTextContainer")
+exp_bar_path = NodePath("../../CanvasLayer/Control/ExpBar")
 level_up_panel_path = NodePath("../../CanvasLayer/Control/CenterContainer/LevelUpBox")
 hp_bar_path = NodePath("PlayerHPbar")
 map_source_path = NodePath("../../MapGenerator")
@@ -330,8 +342,10 @@ layout_mode = 2
 [node name="PanelContainer" type="PanelContainer" parent="CanvasLayer/Control" unique_id=476178637]
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 0
-offset_right = 14.0
-offset_bottom = 14.0
+offset_left = 8.0
+offset_top = 16.0
+offset_right = 22.0
+offset_bottom = 30.0
 
 [node name="RandomTextContainer" type="VBoxContainer" parent="CanvasLayer/Control/PanelContainer" unique_id=224022841]
 custom_minimum_size = Vector2(50, 14)
@@ -339,6 +353,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("3")
+
+[node name="ExpBar" type="ProgressBar" parent="CanvasLayer/Control"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 12.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("exp_bar_back")
+theme_override_styles/fill = SubResource("exp_bar_fill")
+step = 0.0
+show_percentage = false
 
 [node name="WeaponsBar" type="PanelContainer" parent="CanvasLayer/Control" unique_id=306029110]
 self_modulate = Color(1, 1, 1, 0)

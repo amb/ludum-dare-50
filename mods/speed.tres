@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="ModData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ModData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ModData.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dva0uq3x7orun" path="res://assets/pixel_icons/241.tga.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = "speed"
 description = "Faster movement"
+icon = ExtResource("2")
 multiply = 1.0
 increase = 0.1
 level = 0
