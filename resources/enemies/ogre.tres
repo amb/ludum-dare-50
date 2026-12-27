@@ -8,7 +8,7 @@
 script = ExtResource("1")
 texture = ExtResource("2")
 radius = 7.0
-health = 320.0
+health = 160.0
 mass = 4.0
 speed = 0.5
 agility = 1.2
@@ -17,5 +17,5 @@ sight = 0.5
 smell = 0.0
 nose = 5
 prediction = 0.0
-damage = 10.0
+damage = 6.6
 attack_interval = 0.8
