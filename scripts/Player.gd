@@ -24,6 +24,7 @@ var updateTimer: Timer
 @export var hp_bar_path: NodePath
 @export var map_source_path: NodePath
 @export var weapons_bar_path: NodePath
+@export var starting_weapon := "garlic"
 var pathFinder: Node
 var modManager: Node
 var mapSource: Node
@@ -74,7 +75,7 @@ func _ready():
 	
 	_update_hp()
 	
-	addWeapon("garlic")
+	addWeapon(starting_weapon)
 
 func hasWeapon(weapon_name: String) -> bool:
 	return weaponNames.has(weapon_name)
@@ -84,11 +85,14 @@ func addWeapon(weapon_name: String):
 		return
 	var weapon = AssetLoader.spawnWeapon(weapon_name, self)
 	weaponNames.append(weapon_name)
+	get_tree().call_group("run_recorder", "weapon_added", weapon_name)
 	weapons.append(weapon)
 	add_child(weapon)
 	weapon.applyMods(modManager.mods)
 	if weapon.weapon.uses_projectiles:
 		modManager.hasProjectileWeapon = true
+	if weapon.weapon.uses_range:
+		modManager.hasRangedWeapon = true
 	# The bar gets ready after the player when the level starts
 	_update_weapons_bar.call_deferred()
 
@@ -104,7 +108,7 @@ func _updateTick():
 func _process(delta):
 	inWater = mapSource.is_water_at_global_position(global_position)
 	if inWater:
-		takeDamage(5.0 * delta, Vector2(0, 0), false)
+		takeDamage(5.0 * delta, Vector2(0, 0), false, "water")
 	get_input()
 
 func _physics_process(_delta):
@@ -114,6 +118,7 @@ func _physics_process(_delta):
 
 func _death():
 	# Death
+	get_tree().call_group("run_recorder", "player_died")
 	stats.movementSpeed = 0.0
 	die_audio.play()
 	stats.health = 0.0
@@ -122,8 +127,9 @@ func _death():
 	emit_signal("death")
 	queue_free()
 	
-func takeDamage(amount, _direction, playsound=true):
+func takeDamage(amount, _direction, playsound=true, by := ""):
 	if stats.health > 0:
+		get_tree().call_group("run_recorder", "player_hit", by, minf(amount, stats.health))
 		stats.health -= amount
 		if stats.health <= 0:
 			_death()
@@ -134,6 +140,7 @@ func takeDamage(amount, _direction, playsound=true):
 
 func _levelup():
 	stats.level += 1
+	get_tree().call_group("run_recorder", "level_reached", stats.level)
 	stats.levelCap += 10
 	textDump.setText(tr("Level"), stats.level)
 	levelUpPanel.activate()

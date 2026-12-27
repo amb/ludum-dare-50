@@ -1,6 +1,9 @@
 class_name WeaponData
 extends Resource
 
+# The name in AssetLoader, set when the weapon is spawned
+var id := ""
+
 ## Script for weapons that work differently from the area attack in Weapon.gd
 @export var behavior: Script
 
@@ -26,7 +29,12 @@ extends Resource
 @export var lifetime := -1.0
 ## Gets more projectiles from the "More projectiles" upgrade
 @export var uses_projectiles := false
+## How far enemies are targeted, and how far projectiles get from where they were fired
 @export var attack_range := 200.0
+## Gets more range from the "Increase range" upgrade
+@export var uses_range := false
+## Degrees between projectiles that are fired side by side
+@export var fan_angle := 0.0
 @export var orbit_radius := 55.0
 
 @export var attached := false
@@ -41,7 +49,7 @@ func get_icon() -> Texture2D:
 	return icon if icon else texture
 
 func hit(enemy: RigidBody2D, direction: Vector2) -> void:
-	enemy.takeDamage(damage.low + randi() % damage.add)
+	enemy.takeDamage(damage.low + randi() % damage.add, id)
 	enemy.apply_central_impulse(direction.normalized() * damage.knockback * 100.0)
 
 func runtime_copy():

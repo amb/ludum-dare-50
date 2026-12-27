@@ -8,12 +8,16 @@
 [ext_resource type="Resource" path="res://resources/enemies/overworld_spawns.tres" id="6"]
 [ext_resource type="Script" path="res://scripts/FloatingText.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/Minimap.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/Shadows.gd" id="9"]
+[ext_resource type="TileSet" path="res://assets/shadow_tileset.tres" id="10"]
+[ext_resource type="Script" path="res://scripts/RunRecorder.gd" id="11"]
 
 [node name="Root" instance=ExtResource("1")]
 
 [node name="MapGenerator" parent="."]
 script = ExtResource("2")
 tiles_objects_path = NodePath("../Node2D/Tiles Objects")
+tiles_shadows_path = NodePath("../ShadowGroup/Tiles Shadows")
 player_path = NodePath("../Node2D/Player")
 tiles_base_path = NodePath("../Tiles Base")
 tiles_ground_path = NodePath("../Tiles Ground")
@@ -31,6 +35,9 @@ spawn_table = ExtResource("6")
 isRunning = true
 tracking_path = NodePath("../Player")
 map_source_path = NodePath("../../MapGenerator")
+
+[node name="Player" parent="Node2D"]
+starting_weapon = "firebolt"
 
 [node name="PathFinder" parent="Node2D/Player"]
 djkTilesPaths = [NodePath("../../../Tiles Ground"), NodePath("../../Tiles Blocking"), NodePath("../../Tiles Objects")]
@@ -66,3 +73,19 @@ mouse_filter = 2
 script = ExtResource("8")
 map_source_path = NodePath("../../../MapGenerator")
 player_path = NodePath("../../../Node2D/Player")
+
+[node name="ShadowGroup" type="CanvasGroup" parent="."]
+z_index = -50
+self_modulate = Color(1, 1, 1, 0.35)
+
+[node name="Tiles Shadows" type="TileMapLayer" parent="ShadowGroup"]
+tile_set = ExtResource("10")
+collision_enabled = false
+navigation_enabled = false
+
+[node name="Shadows" type="Node2D" parent="ShadowGroup"]
+script = ExtResource("9")
+entities_path = NodePath("../../Node2D")
+
+[node name="RunRecorder" type="Node" parent="."]
+script = ExtResource("11")

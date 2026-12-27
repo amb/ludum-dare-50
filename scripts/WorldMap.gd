@@ -35,7 +35,18 @@ const GRASS_TUFTS = [Vector2i(6, 1), Vector2i(7, 1)]
 const FLOWERS = [Vector2i(6, 2), Vector2i(7, 2)]
 const MUSHROOM = Vector2i(6, 3)
 
+# Tiles in the shadow tileset
+const SHADOWS = {
+	SMALL_TREE: Vector2i(0, 0),
+	PINE: Vector2i(1, 0),
+	BIG_TREES[0]: Vector2i(2, 0),
+	BIG_TREES[1]: Vector2i(2, 0),
+	ROCKS[0]: Vector2i(3, 0),
+	ROCKS[1]: Vector2i(3, 0),
+}
+
 @export var tiles_objects_path: NodePath
+@export var tiles_shadows_path: NodePath
 @export var player_path: NodePath
 ## 0 makes a different world every time
 @export var world_seed := 0
@@ -48,6 +59,7 @@ const MUSHROOM = Vector2i(6, 3)
 @export_range(0.0, 1.0) var forest_amount := 0.3
 
 var tilesObjects: TileMapLayer
+var tilesShadows: TileMapLayer
 var player: Node2D
 var rng := RandomNumberGenerator.new()
 
@@ -70,6 +82,7 @@ func _ready():
 	tilesGround = get_node(tiles_ground_path)
 	tilesBlocking = get_node(tiles_blocking_path)
 	tilesObjects = get_node(tiles_objects_path)
+	tilesShadows = get_node(tiles_shadows_path)
 	player = get_node(player_path)
 	_build_autotile_variants()
 
@@ -413,6 +426,10 @@ func _paint_chunk(chunk: Vector2i) -> void:
 				tilesObjects.set_cell(coords, object[0], object[1])
 			else:
 				tilesObjects.erase_cell(coords)
+			if object != null and object[0] == OBSTACLE_SOURCE:
+				tilesShadows.set_cell(coords, 0, SHADOWS[object[1]])
+			else:
+				tilesShadows.erase_cell(coords)
 
 func _paint_cell(grid: Array, tmap: TileMapLayer, coords: Vector2i) -> void:
 	var tile_id := _get_grid_cell(grid, coords.x, coords.y)
@@ -429,5 +446,5 @@ func _erase_chunk(chunk: Vector2i) -> void:
 	var start := chunk * CHUNK
 	for x in range(start.x, start.x + CHUNK):
 		for y in range(start.y, start.y + CHUNK):
-			for layer in [tilesBase, tilesGround, tilesBlocking, tilesObjects]:
+			for layer in [tilesBase, tilesGround, tilesBlocking, tilesObjects, tilesShadows]:
 				layer.erase_cell(Vector2i(x, y))

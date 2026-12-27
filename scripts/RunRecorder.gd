@@ -1,0 +1,118 @@
+extends Node
+# Writes what happened during a run to a JSON file when the player dies or
+# quits, for balancing. Others report to it through its group, levels without it
+# record nothing.
+
+@export var folder := "user://runs"
+
+# Seconds played, pauses like the level up menu don't count
+var time := 0.0
+var ended := false
+# "death" or "quit"
+var endedBy := ""
+var lastHitBy := ""
+var level := 1
+# Weapon name -> numbers
+var weapons := {}
+var upgrades := []
+var enemyKills := {}
+var damageTaken := {}
+var startedAt := ""
+
+# Before anyone's _ready, the player gets the first weapon there
+func _enter_tree():
+	add_to_group("run_recorder")
+	startedAt = Time.get_datetime_string_from_system(false, true)
+
+func _process(delta):
+	if not ended:
+		time += delta
+
+# --- Reports from the game ---
+
+func weapon_added(weapon_name: String) -> void:
+	weapons[weapon_name] = {picked_up_at = time, damage = 0.0, hits = 0, kills = 0}
+
+func enemy_hit(weapon_name: String, damage: float, enemy_name: String, killed: bool) -> void:
+	if ended or not weapons.has(weapon_name):
+		return
+	var weapon: Dictionary = weapons[weapon_name]
+	weapon.damage += damage
+	weapon.hits += 1
+	if killed:
+		weapon.kills += 1
+		enemyKills[enemy_name] = enemyKills.get(enemy_name, 0) + 1
+
+func player_hit(by: String, damage: float) -> void:
+	if ended:
+		return
+	damageTaken[by] = damageTaken.get(by, 0.0) + damage
+	lastHitBy = by
+
+# Also after the upgrades have run out
+func level_reached(new_level: int) -> void:
+	if not ended:
+		level = new_level
+
+func upgrade_chosen(offered: Array, chosen: String) -> void:
+	upgrades.append({
+		time = snappedf(time, 0.1), level = level, offered = offered, chosen = chosen})
+
+func player_died() -> void:
+	_end("death")
+
+func player_quit() -> void:
+	_end("quit")
+
+func _end(reason: String) -> void:
+	if ended:
+		return
+	ended = true
+	endedBy = reason
+	_save()
+
+# --- Saving ---
+
+func _get_report() -> Dictionary:
+	var total := 0.0
+	for weapon in weapons.values():
+		total += weapon.damage
+	var weapon_report := {}
+	for weapon_name in weapons:
+		var weapon: Dictionary = weapons[weapon_name]
+		var owned: float = time - weapon.picked_up_at
+		weapon_report[weapon_name] = {
+			picked_up_at = snappedf(weapon.picked_up_at, 0.1),
+			seconds_owned = snappedf(owned, 0.1),
+			total_damage = snappedf(weapon.damage, 0.1),
+			average_dps = snappedf(weapon.damage / owned, 0.01) if owned > 0.0 else 0.0,
+			share_of_damage = snappedf(weapon.damage / total, 0.001) if total > 0.0 else 0.0,
+			hits = weapon.hits,
+			kills = weapon.kills,
+		}
+	var taken := {}
+	for by in damageTaken:
+		taken[by] = snappedf(damageTaken[by], 0.1)
+	return {
+		started_at = startedAt,
+		ended_by = endedBy,
+		killed_by = lastHitBy if endedBy == "death" else "",
+		seconds_played = snappedf(time, 0.1),
+		level = level,
+		total_damage = snappedf(total, 0.1),
+		weapons = weapon_report,
+		upgrades = upgrades,
+		enemies_killed = enemyKills,
+		damage_taken = taken,
+	}
+
+func _save() -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := folder.path_join("run_%s.json" % startedAt.replace(" ", "_").replace(":", "-"))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_warning("Can't save the run: %s" % error_string(FileAccess.get_open_error()))
+		return
+	file.store_string(JSON.stringify(_get_report(), "\t", false))
+	file.close()
+	print("Run saved to ", ProjectSettings.globalize_path(path))

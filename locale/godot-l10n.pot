@@ -77,6 +77,10 @@ msgstr ""
 msgid "More projectiles"
 msgstr ""
 
+#: mods/range.tres
+msgid "Increase range"
+msgstr ""
+
 #: assets/values/mods.json:45 scripts/ModManager.gd:63
 msgid "Longer duration"
 msgstr ""

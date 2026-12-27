@@ -79,6 +79,10 @@ msgstr "Nopeampi tahti"
 msgid "More projectiles"
 msgstr "Lisää ammuksia"
 
+#: mods/range.tres
+msgid "Increase range"
+msgstr "Pidempi kantama"
+
 #: assets/values/mods.json:45
 msgid "Longer duration"
 msgstr "Pidempi kesto"

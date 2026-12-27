@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://weapons/WeaponData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://weapons/textures/firebolt.png" id="2"]
+[ext_resource type="Script" path="res://weapons/WeaponDamageData.gd" id="3"]
+[ext_resource type="Script" path="res://weapons/FireboltWeapon.gd" id="4"]
+[ext_resource type="Shader" path="res://weapons/shaders/firebolt.gdshader" id="5"]
+
+[sub_resource type="Resource" id="WeaponDamageData_firebolt"]
+script = ExtResource("3")
+low = 8
+add = 4
+knockback = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_firebolt"]
+shader = ExtResource("5")
+
+[resource]
+script = ExtResource("1")
+behavior = ExtResource("4")
+timer_delay = 0.6
+collision_radius = 4.0
+texture = ExtResource("2")
+material = SubResource("ShaderMaterial_firebolt")
+velocity = 200.0
+uses_projectiles = true
+uses_range = true
+attack_range = 160.0
+fan_angle = 12.0
+targeting = "area_nearest"
+damage = SubResource("WeaponDamageData_firebolt")

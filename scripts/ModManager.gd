@@ -8,10 +8,12 @@ extends Node2D
 	preload("res://mods/pickup.tres"),
 	preload("res://mods/health.tres"),
 	preload("res://mods/projectiles.tres"),
+	preload("res://mods/range.tres"),
 ]
 
 var mods: Dictionary = {}
 var hasProjectileWeapon := false
+var hasRangedWeapon := false
 
 func _ready():
 	mods.clear()
@@ -23,6 +25,8 @@ func _get_mods_keys_with_levelups() -> Array:
 	var res := []
 	for k in mods.keys():
 		if mods[k].needs_projectile_weapon and not hasProjectileWeapon:
+			continue
+		if mods[k].needs_ranged_weapon and not hasRangedWeapon:
 			continue
 		if mods[k].can_level_up():
 			res.append(k)

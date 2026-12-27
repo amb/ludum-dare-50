@@ -60,7 +60,7 @@ func _activate():
 func _area_trigger(body):
 	if weapon.damage:
 		var diff = body.global_position - global_position
-		body.takeDamage(_attack_damage())
+		body.takeDamage(_attack_damage(), weapon.id)
 		if is_instance_valid(body) and body is RigidBody2D:
 			var kbv = weapon.damage.knockback * 100.0
 			body.apply_central_impulse(diff.normalized() * kbv)

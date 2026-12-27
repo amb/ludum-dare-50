@@ -5,6 +5,7 @@ var powerups = {}
 @export var mod_manager_path: NodePath
 @onready var vbox_container: VBoxContainer = $VBoxContainer
 var modManager: Node
+var offered: Array[String] = []
 signal panelFinished
 
 func _ready():
@@ -14,6 +15,7 @@ func _ready():
 
 func _button_press(foo):
 	modManager.powerupMod(foo)
+	get_tree().call_group("run_recorder", "upgrade_chosen", offered.duplicate(), foo)
 	_deactivate()
 
 func activate():
@@ -26,6 +28,7 @@ func activate():
 	var picked = mods.keys()
 	picked.shuffle()
 	picked = picked.slice(0, 3)
+	offered.assign(picked)
 	
 	# Create buttons
 #	var box_width = 0.0
@@ -58,9 +61,3 @@ func _deactivate():
 	visible = false
 	emit_signal("panelFinished")
 #	mutex.unlock()
-	
-func _input(ev):
-	if visible:
-		if ev is InputEventKey and ev.pressed and \
-		ev.keycode == KEY_ESCAPE and not ev.echo:
-			_deactivate()

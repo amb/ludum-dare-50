@@ -1,4 +1,5 @@
 extends Area2D
+# A projectile. Follows its target when the weapon tracks, otherwise flies straight.
 
 const TURN_SPEED = 5.0
 const SPRITE_HEIGHT = 7.0
@@ -7,6 +8,7 @@ var weapon: Resource
 var target
 var direction := Vector2.RIGHT
 var age := 0.0
+var start := Vector2.ZERO
 var sprite: Sprite2D
 
 func setup(wp: Resource, aim_at: Node2D, start_direction: Vector2):
@@ -33,10 +35,13 @@ func _point_sprite():
 
 func _physics_process(delta):
 	age += delta
-	if age > weapon.lifetime:
+	if weapon.lifetime > 0.0 and age > weapon.lifetime:
 		queue_free()
 		return
-	if is_instance_valid(target) and target.health > 0.0:
+	if position.distance_to(start) >= weapon.attack_range:
+		queue_free()
+		return
+	if weapon.tracking and is_instance_valid(target) and target.health > 0.0:
 		var turn := direction.angle_to(global_position.direction_to(target.global_position))
 		direction = direction.rotated(clampf(turn, -TURN_SPEED * delta, TURN_SPEED * delta))
 		_point_sprite()

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://global/QuitKey.gd" id="quit_key"]
 [ext_resource type="Script" path="res://global/SceneChanger.gd" id="1"]
 
 [sub_resource type="VisualShaderNodeInput" id="91"]
@@ -105,3 +106,7 @@ root_node = NodePath("../..")
 reset_on_save = false
 anims/FadeIn = SubResource("89")
 anims/RESET = SubResource("90")
+
+[node name="QuitKey" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("quit_key")

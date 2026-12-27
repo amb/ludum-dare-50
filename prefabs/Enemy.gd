@@ -94,6 +94,9 @@ func _death():
 
 	_destroy()
 
+func set_tint(color: Color) -> void:
+	$Sprite2D.self_modulate = color
+
 func get_head_position() -> Vector2:
 	return global_position + Vector2(0, 1.0 - type.texture.get_height())
 
@@ -114,10 +117,15 @@ func _update_mark():
 	}[_state]
 	get_tree().call_group("floating_text", mark, self)
 
-func takeDamage(amount):
+func get_type_name() -> String:
+	return type.resource_path.get_file().get_basename()
+
+func takeDamage(amount, weapon_name := ""):
 	# Already dying, another hit would drop the loot again
 	if health <= 0.0:
 		return
+	get_tree().call_group("run_recorder", "enemy_hit", weapon_name,
+		minf(amount, health), get_type_name(), amount >= health)
 	health -= amount
 	get_tree().call_group("floating_text", "show_damage", amount, get_head_position())
 	$Sprite2D.set_material(currentMaterial)
@@ -172,7 +180,7 @@ func multiplyDifficulty(mm):
 func _attackTick():
 	if touchingTarget and is_instance_valid(attackTarget):
 		var direction = attackTarget.global_position - global_position
-		attackTarget.takeDamage(type.damage * damageFactor, direction)
+		attackTarget.takeDamage(type.damage * damageFactor, direction, true, get_type_name())
 		attackTick.start(0)
 	
 func _exit_tree():

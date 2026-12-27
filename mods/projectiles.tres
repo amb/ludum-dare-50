@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = "projectiles"
 description = "More projectiles"
 increase = 1.0
-max_level = 4
+max_level = 6
 value = 0.0
 needs_projectile_weapon = true

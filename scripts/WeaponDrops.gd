@@ -2,7 +2,7 @@ extends Node
 # Decides when a killed enemy drops a weapon instead of a gem.
 # Only drops weapons the player does not have yet.
 
-@export var weapons: Array[String] = ["missile", "orbs"]
+@export var weapons: Array[String] = ["missile", "orbs", "garlic"]
 @export var base_chance := 0.01
 ## Added for every kill since the last weapon drop
 @export var chance_increase := 0.0025

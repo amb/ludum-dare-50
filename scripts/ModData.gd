@@ -10,6 +10,8 @@ extends Resource
 @export var value := 1.0
 ## Only offered when the player has a weapon that fires projectiles
 @export var needs_projectile_weapon := false
+## Only offered when the player has a weapon that shoots, see uses_range in WeaponData
+@export var needs_ranged_weapon := false
 
 func runtime_copy():
 	return duplicate(true)
