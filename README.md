@@ -13,7 +13,7 @@ Ludum Dare 50 entry built with Godot 4.7.
 | `global/`    | Autoloaded singletons (SceneChanger, AudioManager, AssetLoader) |
 | `assets/`    | Textures, fonts, and other assets |
 | `audio/`     | Music and sound effects           |
-| `addons/`    | Godot plugins                     |
+| `addons/`    | Godot plugins, not in git (see Setup) |
 | `weapons/`   | Weapon scenes and scripts         |
 | `mods/`      | Level-up upgrade definitions      |
 | `resources/` | Player stats and enemy difficulty |
@@ -22,22 +22,25 @@ Ludum Dare 50 entry built with Godot 4.7.
 
 Main scene: `global/SceneChanger.tscn`
 
+## Setup
+
+Plugins are not in git. The sound effects (`.sfxr`) need
+[gdfxr](https://github.com/timothyqiu/gdfxr) 2.1, and levels don't load properly
+without it. Install it before opening the project for the first time:
+
+```sh
+git clone --depth 1 --branch 2.1 https://github.com/timothyqiu/gdfxr /tmp/gdfxr
+mkdir -p addons && cp -R /tmp/gdfxr/addons/gdfxr addons/
+godot --headless --import
+```
+
 ## pi-godot Extension Tools
 
 This project includes a local `.pi/` installation of **pi-godot** — a set of Pi coding agent extensions for Godot development. These tools provide:
 
 - **`godot_check`** — Validate GDScript syntax via `godot --check-only`
-- **`godot_test`** — Run scenes with runtime test flags (requires `godot-runtime-test` addon with autoload registered)
+- **`godot_test`** — Run scenes with runtime test flags. Doesn't work here by default: it needs the `godot-runtime-test` addon, which this project doesn't include
 - **`godot_scene_info`** — Parse `.tscn` files for node hierarchy, scripts, and signals
-
-### ⚠️ Runtime Test Addon: Autoload Required
-
-The `godot-runtime-test` addon needs **both** the addon files *and* an autoload entry in `project.godot`:
-```ini
-RuntimeTest="*res://addons/runtime_test/runtime_test.gd"
-```
-This is written automatically when you open the project in the Godot editor with the plugin
-enabled (Plugins → Godot Runtime Test). Adding the files alone is not sufficient.
 
 See the skill documentation at `.pi/skills/godot/SKILL.md` for usage details.
 
