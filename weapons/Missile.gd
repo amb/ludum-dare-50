@@ -9,7 +9,9 @@ var target
 var direction := Vector2.RIGHT
 var age := 0.0
 var start := Vector2.ZERO
+var hero: Node2D
 var sprite: Sprite2D
+var trail: CPUParticles2D
 
 func setup(wp: Resource, aim_at: Node2D, start_direction: Vector2):
 	add_to_group("missile")
@@ -27,20 +29,40 @@ func setup(wp: Resource, aim_at: Node2D, start_direction: Vector2):
 	sprite.material = weapon.material
 	sprite.position.y = -SPRITE_HEIGHT
 	add_child(sprite)
+	if weapon.light:
+		var light: Node2D = weapon.light.instantiate()
+		light.position = sprite.position
+		add_child(light)
+	if weapon.trail:
+		trail = weapon.trail.instantiate()
+		add_child(trail)
 	_point_sprite()
 	body_entered.connect(_on_body_entered)
 
 func _point_sprite():
 	# The missile is drawn pointing up
 	sprite.rotation = direction.angle() + PI / 2.0
+	if trail:
+		trail.position = sprite.position - direction * 5.0
+
+# The trail stays until its last particles are gone, but not its light
+func _remove():
+	if trail:
+		for light in trail.get_children():
+			light.hide()
+		trail.reparent(get_parent())
+		trail.finished.connect(trail.queue_free)
+		trail.emitting = false
+		trail = null
+	queue_free()
 
 func _physics_process(delta):
 	age += delta
 	if weapon.lifetime > 0.0 and age > weapon.lifetime:
-		queue_free()
+		_remove()
 		return
 	if position.distance_to(start) >= weapon.attack_range:
-		queue_free()
+		_remove()
 		return
 	if weapon.tracking and is_instance_valid(target) and target.health > 0.0:
 		var turn := direction.angle_to(global_position.direction_to(target.global_position))
@@ -54,5 +76,9 @@ func _on_body_entered(body):
 	if body.is_in_group("enemy"):
 		if body.health <= 0.0:
 			return
-		weapon.hit(body, direction)
-	queue_free()
+		var push := direction
+		# Away from the hero, also when it has turned on the way
+		if is_instance_valid(hero):
+			push = body.global_position - hero.global_position
+		weapon.hit(body, push)
+	_remove()

@@ -30,7 +30,7 @@ script = ExtResource("2")
 lootDrop = ExtResource("4")
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=806634534]
-modulate = Color(1, 1, 1, 0.313726)
+modulate = Color(1, 1, 1, 0.56)
 texture = ExtResource("3")
 vframes = 2
 frame = 1

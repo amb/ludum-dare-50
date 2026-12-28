@@ -3,6 +3,8 @@ shader_type canvas_item;
 // Outlines and highlights are softer than in the texture, so that enemies stand
 // out from them. Every pixel only changes color, nothing is blurred.
 
+#include "res://shaders/color.gdshaderinc"
+
 uniform bool wind = true;
 uniform float softness : hint_range(0.0, 1.0) = 1.0;
 
@@ -30,11 +32,12 @@ void fragment() {
 	}
 
 	vec4 c = texture(TEXTURE, (pixel + 0.5) * TEXTURE_PIXEL_SIZE);
+	c.rgb = to_srgb(c.rgb);
 	vec3 outline = rock ? vec3(0.27, 0.27, 0.31) : (tree ? vec3(0.15, 0.23, 0.20) : vec3(0.20, 0.30, 0.18));
 	vec3 middle = rock ? vec3(0.42, 0.43, 0.44) : (tree ? vec3(0.23, 0.38, 0.26) : vec3(0.30, 0.42, 0.22));
 	float brightness = dot(c.rgb, vec3(0.30, 0.59, 0.11));
 	if (brightness < 0.17) c.rgb = mix(c.rgb, outline, softness * 0.85);
 	else if (brightness > 0.42) c.rgb = mix(c.rgb, middle, softness * (tree ? 0.45 : 0.6));
 	else c.rgb = mix(c.rgb, middle, softness * 0.15);
-	COLOR = c;
+	COLOR = vec4(to_linear(c.rgb), c.a);
 }

@@ -2,25 +2,22 @@ extends Node2D
 # How the overworld looks: ground that doesn't repeat, light, clouds, wind and the
 # way things move on the pixel grid. Nothing here changes how the game plays.
 #
-# TODO: Shadows that fit the light, for everything in the same way: walls, trees,
-# rocks, enemies and the player. From the sun by day, and from the lamps, missiles
-# and so on at dusk and night. Until then walls have none, and the rest only have
-# the round ones under them (Shadows.gd and the shadow tiles).
+# Light is Godot's own: the scenes in lights/, and Darkness for how dark it is without
+# them. Walls stop it with the occluders in map_tileset.tres.
+#
+# TODO: Shadows that fit the light, for everything in the same way: trees, rocks,
+# enemies and the player too, and from the sun by day. Until then those only have the
+# round ones under them (Shadows.gd and the shadow tiles).
 
 enum Lighting {DAY, DUSK, NIGHT}
 
-const MAX_LIGHTS = 48 # the same as in world_light.gdshader
-# Light colors are linear and get added together, so they can go over 1
-const AMBIENT = {
-	Lighting.DAY: Vector3.ONE,
-	Lighting.DUSK: Vector3(0.30, 0.28, 0.58),
-	Lighting.NIGHT: Vector3(0.07, 0.10, 0.34),
+const DARKNESS = {
+	Lighting.DUSK: Color(0.58, 0.56, 0.78),
+	Lighting.NIGHT: Color(0.30, 0.35, 0.61),
 }
-const PLAYER_LIGHT = Vector3(0.95, 0.70, 0.20)
-const MISSILE_LIGHT = Vector3(1.60, 0.60, 0.12)
-const ROOM_LIGHT = Vector3(1.45, 0.65, 0.12)
-const GEM_LIGHT = Vector3(0.25, 0.75, 1.25)
-const DROP_LIGHT = Vector3(1.10, 0.80, 0.15)
+# Godot shows at most 15 lights on one node, so the ground is split into this many
+const GROUND_PARTS = Vector2i(4, 3)
+const ROOM_LIGHT = preload("res://lights/room.tscn")
 
 # In tiles from the shore, where the water is at its deepest
 const DEEPEST = 5
@@ -47,7 +44,9 @@ const DEEPEST = 5
 @export var tiles_objects_path: NodePath
 
 @onready var groundPass: ColorRect = $Ground
-@onready var lightPass: ColorRect = $Light
+@onready var groundParts: Array[ColorRect] = [groundPass]
+@onready var darkness: CanvasModulate = $Darkness
+@onready var roomLights: Node2D = $RoomLights
 
 var mapSource: Node
 var player: Node2D
@@ -57,8 +56,6 @@ var playerParts := {}
 # Middles of the rooms, in pixels
 var rooms: Array[Vector2] = []
 var clock := 0.0
-var lights := PackedVector3Array()
-var colors := PackedVector3Array()
 
 func _ready():
 	# After everything has moved
@@ -69,6 +66,9 @@ func _ready():
 	for part in ["Hero", "Shadow", "PlayerHPbar"]:
 		var node := player.get_node(part)
 		playerParts[node] = node.position
+	for i in GROUND_PARTS.x * GROUND_PARTS.y - 1:
+		groundParts.append(groundPass.duplicate())
+		add_child(groundParts[-1])
 	# This moves the camera from now on, see _put_player_on_grid
 	player.get_node("CameraLock").update_position = false
 	mapSource.world_generated.connect(_read_world)
@@ -78,8 +78,16 @@ func _ready():
 func _apply_settings() -> void:
 	if not is_node_ready():
 		return
-	lightPass.material.set_shader_parameter("ambient", AMBIENT[lighting])
-	lightPass.material.set_shader_parameter("clouds", clouds and lighting == Lighting.DAY)
+	var dark := lighting != Lighting.DAY
+	darkness.visible = dark
+	darkness.color = DARKNESS.get(lighting, Color.WHITE)
+	# WorldLight.gd looks for this group
+	if dark:
+		darkness.add_to_group("darkness")
+	elif darkness.is_in_group("darkness"):
+		darkness.remove_from_group("darkness")
+	get_tree().call_group("world_light", "set_visible", dark)
+	$Clouds.visible = clouds and not dark
 	get_node(tiles_objects_path).material.set_shader_parameter("wind", wind)
 
 # --- The map for the shaders ---
@@ -102,12 +110,14 @@ func _read_world() -> void:
 				_: data[i + 2] = 255
 	var texture := ImageTexture.create_from_image(Image.create_from_data(size, size, false, Image.FORMAT_RGB8, data))
 	groundPass.material.set_shader_parameter("world", texture)
-	lightPass.material.set_shader_parameter("world", texture)
 
 	rooms.clear()
+	for light in roomLights.get_children():
+		light.free()
 	for town in mapSource.rooms:
 		for room: Rect2i in mapSource.rooms[town]:
 			rooms.append((Vector2(room.position) + Vector2(room.size) / 2.0) * mapSource.TILE)
+			roomLights.add_child(ROOM_LIGHT.instantiate())
 
 # Tiles from the shore: 0 on land, 1 next to it and so on up to DEEPEST
 func _get_water_depths(size: int) -> PackedByteArray:
@@ -140,8 +150,8 @@ func _process(delta):
 	if is_instance_valid(player):
 		_put_player_on_grid()
 	_bob_enemies()
-	_place_passes()
-	_place_lights()
+	_place_ground()
+	_place_room_lights()
 
 # The camera and the player's sprites go to whole pixels together, or else the
 # player would shake while walking. The player itself stays where it is.
@@ -163,42 +173,17 @@ func _bob_enemies() -> void:
 		# The same place as in Enemy.gd
 		sprite.position.y = 1.0 - sprite.texture.get_height() / 2.0 - bob
 
-func _place_passes() -> void:
+func _place_ground() -> void:
 	var view := get_viewport_rect().size / camera.zoom
-	for rect: ColorRect in [groundPass, lightPass]:
-		rect.size = (view + Vector2(16, 16)).ceil()
-		rect.global_position = (camera.global_position - rect.size / 2.0).floor()
-		rect.material.set_shader_parameter("zoom", camera.zoom.x)
+	var part := ((view + Vector2(16, 16)) / Vector2(GROUND_PARTS)).ceil()
+	var corner := (camera.global_position - part * Vector2(GROUND_PARTS) / 2.0).floor()
+	for i in groundParts.size():
+		groundParts[i].size = part
+		groundParts[i].global_position = corner + part * Vector2(i % GROUND_PARTS.x, i / GROUND_PARTS.x)
+	groundPass.material.set_shader_parameter("zoom", camera.zoom.x)
 
-func _place_lights() -> void:
-	lights.clear()
-	colors.clear()
-	if lighting != Lighting.DAY:
-		# On the ground, where walls stop them. The most important ones first, in case
-		# there are too many.
-		if is_instance_valid(player):
-			var flicker := roundf(sin(clock * 7.8) * 2.0)
-			_add_light(player.global_position.round(), 105.0 + flicker, PLAYER_LIGHT)
-		for room in rooms:
-			# The closest copy of the room, the world repeats
-			var away := camera.global_position - room
-			_add_light(room + (away / mapSource.WORLD_PIXELS).round() * mapSource.WORLD_PIXELS, 85.0, ROOM_LIGHT)
-		for drop in get_tree().get_nodes_in_group("minimap_drop"):
-			_add_light(drop.global_position, 32.0, DROP_LIGHT)
-		for missile in get_tree().get_nodes_in_group("missile"):
-			_add_light(missile.global_position, 46.0, MISSILE_LIGHT)
-		for gem in get_tree().get_nodes_in_group("gem"):
-			_add_light(gem.global_position, 20.0, GEM_LIGHT)
-	var count := lights.size()
-	lights.resize(MAX_LIGHTS)
-	colors.resize(MAX_LIGHTS)
-	lightPass.material.set_shader_parameter("lights", lights)
-	lightPass.material.set_shader_parameter("colors", colors)
-	lightPass.material.set_shader_parameter("light_count", count)
-
-func _add_light(spot: Vector2, radius: float, color: Vector3) -> void:
-	if lights.size() == MAX_LIGHTS:
-		return
-	if lightPass.get_global_rect().grow(radius).has_point(spot):
-		lights.append(Vector3(spot.x, spot.y, radius))
-		colors.append(color)
+# The world repeats, so each light goes to the closest copy of its room
+func _place_room_lights() -> void:
+	for i in rooms.size():
+		var away := camera.global_position - rooms[i]
+		roomLights.get_child(i).position = rooms[i] + (away / mapSource.WORLD_PIXELS).round() * mapSource.WORLD_PIXELS

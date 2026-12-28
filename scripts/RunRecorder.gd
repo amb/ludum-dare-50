@@ -77,7 +77,9 @@ func _end(reason: String) -> void:
 		return
 	ended = true
 	endedBy = reason
-	_save()
+	# Nothing to learn from a run where no enemy died
+	if not enemyKills.is_empty():
+		_save()
 
 # --- Saving ---
 

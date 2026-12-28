@@ -11,13 +11,14 @@ resource_name = "skeleton"
 script = ExtResource("2")
 type = ExtResource("skeleton")
 weight = 10.0
+from_minute = 1.0
 
 [sub_resource type="Resource" id="spawn_rat"]
 resource_name = "rat"
 script = ExtResource("2")
 type = ExtResource("rat")
 weight = 5.0
-from_minute = 1.0
+swarm_start = 2
 swarm_growth = 1.0
 
 [sub_resource type="Resource" id="spawn_ogre"]
@@ -25,7 +26,7 @@ resource_name = "ogre"
 script = ExtResource("2")
 type = ExtResource("ogre")
 weight = 2.0
-from_minute = 2.0
+from_minute = 3.0
 
 [resource]
 script = ExtResource("1")

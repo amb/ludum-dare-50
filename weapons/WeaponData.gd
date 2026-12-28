@@ -24,6 +24,10 @@ var id := ""
 @export var material: ShaderMaterial
 @export var opacity := 1.0
 @export var ground_sprite := false
+## Particles that projectiles leave behind, a scene from effects/
+@export var trail: PackedScene
+## For projectiles that glow themselves, a scene from lights/. Trails have their own.
+@export var light: PackedScene
 
 @export var tracking := false
 @export var split_on_strike := 0

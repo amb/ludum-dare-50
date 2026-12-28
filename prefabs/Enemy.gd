@@ -46,6 +46,8 @@ const SEEK_TIME = 0.497
 const SEEK_TIME_AROUND = 0.15
 
 @export var lootDrop: PackedScene
+@export var hitEffect: PackedScene = preload("res://effects/hit_sparks.tscn")
+@export var deathEffect: PackedScene = preload("res://effects/death_burst.tscn")
 
 var currentMaterial
 
@@ -120,6 +122,15 @@ func _update_mark():
 func get_type_name() -> String:
 	return type.resource_path.get_file().get_basename()
 
+func _show_effect(scene: PackedScene) -> void:
+	var effect: CPUParticles2D = scene.instantiate()
+	effect.position = $Sprite2D.global_position
+	if effect.has_method("use_sprite"):
+		effect.use_sprite($Sprite2D)
+	effect.finished.connect(effect.queue_free)
+	get_parent().add_child(effect)
+	effect.emitting = true
+
 func takeDamage(amount, weapon_name := ""):
 	# Already dying, another hit would drop the loot again
 	if health <= 0.0:
@@ -128,7 +139,7 @@ func takeDamage(amount, weapon_name := ""):
 		minf(amount, health), get_type_name(), amount >= health)
 	health -= amount
 	get_tree().call_group("floating_text", "show_damage", amount, get_head_position())
-	get_tree().call_group("pixel_bits", "show_hit" if health > 0.0 else "show_death", self)
+	_show_effect(hitEffect if health > 0.0 else deathEffect)
 	$Sprite2D.set_material(currentMaterial)
 	if health <= 0.0:
 		_death()

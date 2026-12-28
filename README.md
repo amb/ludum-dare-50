@@ -15,6 +15,8 @@ Ludum Dare 50 entry built with Godot 4.7.
 | `audio/`     | Music and sound effects           |
 | `addons/`    | Godot plugins, not in git (see Setup) |
 | `weapons/`   | Weapon scenes and scripts         |
+| `effects/`   | Particle effects, one scene each |
+| `lights/`    | Lights, one scene each            |
 | `mods/`      | Level-up upgrade definitions      |
 | `resources/` | Player stats and enemy difficulty |
 | `shaders/`   | How the overworld's ground, light and trees are drawn |
@@ -55,6 +57,9 @@ Edits to the `.pi/` directory here should be mirrored back to that source projec
 `run.sh` builds and starts the Linux version, `deploy.sh` builds Linux and Web and pushes
 them to itch.io with `butler`. Both need the export templates for your Godot version
 (Editor → Manage Export Templates).
+
+The colors are made for `hdr_2d`, which does nothing in the web renderer. The web version
+needs its own look before it is deployed again.
 
 ## Requirements
 

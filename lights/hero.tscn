@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://lights/WorldLight.gd" id="1"]
+[ext_resource type="Texture2D" path="res://lights/area.tres" id="2"]
+
+[sub_resource type="Animation" id="flicker"]
+resource_name = "flicker"
+length = 0.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:texture_scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(-2, -2),
+"update": 0,
+"values": [1.61, 1.67]
+}
+
+[sub_resource type="AnimationLibrary" id="library"]
+_data = {
+&"flicker": SubResource("flicker")
+}
+
+[node name="Light" type="PointLight2D" groups=["world_light"]]
+color = Color(1, 0.8, 0.42, 1)
+shadow_enabled = true
+texture = ExtResource("2")
+texture_scale = 1.64062
+script = ExtResource("1")
+
+[node name="Flicker" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("library")
+}
+autoplay = "flicker"

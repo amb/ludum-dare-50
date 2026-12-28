@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://lights/WorldLight.gd" id="1"]
+[ext_resource type="Texture2D" path="res://lights/area.tres" id="2"]
+
+[node name="Light" type="PointLight2D" groups=["world_light"]]
+color = Color(1, 0.83, 0.36, 1)
+energy = 1.1
+shadow_enabled = true
+texture = ExtResource("2")
+texture_scale = 0.5
+script = ExtResource("1")

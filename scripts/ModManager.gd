@@ -10,6 +10,7 @@ extends Node2D
 	preload("res://mods/projectiles.tres"),
 	preload("res://mods/range.tres"),
 	preload("res://mods/experience.tres"),
+	preload("res://mods/knockback.tres"),
 ]
 
 var mods: Dictionary = {}

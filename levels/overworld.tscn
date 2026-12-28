@@ -12,9 +12,8 @@
 [ext_resource type="Script" uid="uid://rpxlhe4w55is" path="res://scripts/RunRecorder.gd" id="11"]
 [ext_resource type="Script" uid="uid://dyeibp5ajmisd" path="res://scripts/TownItems.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/WorldVisuals.gd" id="13"]
-[ext_resource type="Script" path="res://scripts/PixelBits.gd" id="14"]
 [ext_resource type="Shader" path="res://shaders/ground.gdshader" id="15"]
-[ext_resource type="Shader" path="res://shaders/world_light.gdshader" id="16"]
+[ext_resource type="PackedScene" path="res://lights/hero.tscn" id="16"]
 [ext_resource type="Shader" path="res://shaders/nature.gdshader" id="17"]
 [ext_resource type="Shader" path="res://shaders/walls.gdshader" id="18"]
 
@@ -27,8 +26,26 @@ shader = ExtResource("18")
 [sub_resource type="ShaderMaterial" id="ground"]
 shader = ExtResource("15")
 
-[sub_resource type="ShaderMaterial" id="light"]
-shader = ExtResource("16")
+[sub_resource type="CanvasItemMaterial" id="unshaded"]
+light_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="multiply"]
+blend_mode = 3
+light_mode = 1
+
+[sub_resource type="FastNoiseLite" id="cloud_noise"]
+frequency = 0.006
+fractal_octaves = 3
+
+[sub_resource type="Gradient" id="cloud_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.56)
+colors = PackedColorArray(1, 1, 1, 1, 0.7, 0.74, 0.88, 1)
+
+[sub_resource type="NoiseTexture2D" id="clouds"]
+seamless = true
+color_ramp = SubResource("cloud_colors")
+noise = SubResource("cloud_noise")
 
 [node name="Root" unique_id=96823085 instance=ExtResource("1")]
 
@@ -45,9 +62,13 @@ water_amount = 0.14
 grass_amount = 0.6
 forest_amount = 0.3
 
+[node name="Tiles Base" parent="." index="2" unique_id=1594132062]
+material = SubResource("unshaded")
+
 [node name="Tiles Blocking" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="0" unique_id=652449326]
 z_index = -1
 material = SubResource("walls")
+rendering_quadrant_size = 4
 
 [node name="SimpleSpawner" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="1" unique_id=1975711905]
 script = ExtResource("3")
@@ -60,6 +81,8 @@ health_growth = 0.44
 
 [node name="Player" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="2" unique_id=625193948]
 starting_weapon = "firebolt"
+
+[node name="Light" parent="Node2D/Player" instance=ExtResource("16")]
 
 [node name="WeaponDrops" parent="Node2D/Player" index="0" unique_id=1628278292]
 magnet_interval = 120.0
@@ -102,10 +125,11 @@ player_path = NodePath("../../../Node2D/Player")
 
 [node name="FloatingText" type="Node2D" parent="." index="8" unique_id=1977193263]
 z_index = 100
+material = SubResource("unshaded")
 script = ExtResource("7")
 
 [node name="ShadowGroup" type="CanvasGroup" parent="." index="9" unique_id=649008319]
-self_modulate = Color(1, 1, 1, 0.35)
+self_modulate = Color(1, 1, 1, 0.61)
 z_index = -50
 
 [node name="Tiles Shadows" type="TileMapLayer" parent="ShadowGroup" index="0" unique_id=1854841325]
@@ -126,10 +150,6 @@ map_source_path = NodePath("../MapGenerator")
 mod_manager_path = NodePath("../ModManager")
 entities_path = NodePath("../Node2D")
 
-[node name="PixelBits" type="Node2D" parent="."]
-z_index = 50
-script = ExtResource("14")
-
 [node name="WorldVisuals" type="Node2D" parent="."]
 script = ExtResource("13")
 map_source_path = NodePath("../MapGenerator")
@@ -146,11 +166,16 @@ z_index = -99
 material = SubResource("ground")
 mouse_filter = 2
 
-[node name="LightCopy" type="BackBufferCopy" parent="WorldVisuals"]
-z_index = 99
-copy_mode = 2
+[node name="Darkness" type="CanvasModulate" parent="WorldVisuals"]
 
-[node name="Light" type="ColorRect" parent="WorldVisuals"]
+[node name="RoomLights" type="Node2D" parent="WorldVisuals"]
+
+[node name="Clouds" type="Parallax2D" parent="WorldVisuals"]
 z_index = 99
-material = SubResource("light")
-mouse_filter = 2
+repeat_size = Vector2(512, 512)
+autoscroll = Vector2(-14, -6)
+repeat_times = 5
+
+[node name="Shadows" type="Sprite2D" parent="WorldVisuals/Clouds"]
+material = SubResource("multiply")
+texture = SubResource("clouds")

@@ -5,12 +5,13 @@
 [ext_resource type="Script" uid="uid://btw2vmh24fk5w" path="res://weapons/WeaponDamageData.gd" id="3"]
 [ext_resource type="Script" uid="uid://tbvf5q5jlq12" path="res://weapons/FireboltWeapon.gd" id="4"]
 [ext_resource type="Shader" uid="uid://dkkld0lxqae6l" path="res://weapons/shaders/firebolt.gdshader" id="5"]
+[ext_resource type="PackedScene" path="res://effects/embers.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://lights/fire.tscn" id="7"]
 
 [sub_resource type="Resource" id="WeaponDamageData_firebolt"]
 script = ExtResource("3")
 low = 9
 add = 5
-knockback = 0.2
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_firebolt"]
 shader = ExtResource("5")
@@ -24,6 +25,8 @@ timer_delay = 0.6
 collision_radius = 4.0
 texture = ExtResource("2")
 material = SubResource("ShaderMaterial_firebolt")
+trail = ExtResource("6")
+light = ExtResource("7")
 velocity = 200.0
 uses_projectiles = true
 attack_range = 160.0

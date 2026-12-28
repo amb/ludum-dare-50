@@ -21,6 +21,7 @@ func applyMods(mods):
 	weapon.collision_radius = wp_zero.collision_radius * mods.area.value
 	weapon.damage.low = int(wp_zero.damage.low * mods.damage.value)
 	weapon.damage.add = int(wp_zero.damage.add * mods.damage.value)
+	weapon.damage.knockback = wp_zero.damage.knockback * mods.knockback.value
 	weapon.timer_delay = wp_zero.timer_delay / mods.cast.value
 	weapon.attack_range = wp_zero.attack_range * mods.range.value
 	missileCount = 1 + mods.projectiles.level
@@ -48,6 +49,7 @@ func _shoot(target: Node2D, direction: Vector2) -> void:
 	missile.setup(weapon, target, direction)
 	missile.position = global_position
 	missile.start = global_position
+	missile.hero = attachment
 	attachment.get_parent().add_child(missile)
 
 func _find_targets() -> Array:

@@ -1,4 +1,6 @@
 shader_type canvas_item;
+// It glows, so darkness doesn't change it
+render_mode unshaded;
 // Makes the tail of the flame lick from side to side, in whole pixels.
 // The texture needs an empty column on both sides.
 

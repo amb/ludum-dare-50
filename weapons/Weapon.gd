@@ -30,10 +30,9 @@ func applyMods(mods):
 		weapon.damage.add = int(wp_zero.damage.add * mods.damage.value)
 	if mods.cast.level > 0:
 		weapon.timer_delay = wp_zero.timer_delay / mods.cast.value
-#	if mods.knockback.level > 0:
-#		weapon.damage.knockback = wp_zero.damage.knockback * mods.knockback.value
-	
-		
+	if mods.knockback.level > 0:
+		weapon.damage.knockback = wp_zero.damage.knockback * mods.knockback.value
+
 
 func _activate():
 	if weapon.collision_type == "circle":

@@ -5,6 +5,7 @@ shader_type canvas_item;
 // Works in the pixels of the art: p is always a whole world pixel.
 
 #include "res://shaders/pixel_noise.gdshaderinc"
+#include "res://shaders/color.gdshaderinc"
 
 uniform sampler2D screen : hint_screen_texture, filter_nearest;
 // One pixel per tile, made by WorldVisuals.gd:
@@ -65,6 +66,10 @@ bool is_grey(vec3 c) {
 
 bool is_ground(vec3 c) {
 	return eq(c, SOIL) || eq(c, OLIVE) || eq(c, RUST) || eq(c, BARK) || is_green(c);
+}
+
+vec3 tile_color(vec2 uv) {
+	return to_srgb(texture(screen, uv).rgb);
 }
 
 vec4 cell(vec2 p) {
@@ -188,7 +193,7 @@ void fragment() {
 	vec2 one = zoom * SCREEN_PIXEL_SIZE;
 	// The middle of the first screen pixel in this art pixel
 	vec2 uv = SCREEN_UV + (p + 0.5 / zoom - world_pos) * one;
-	vec3 c = texture(screen, uv).rgb;
+	vec3 c = tile_color(uv);
 	vec4 here = cell(p);
 	bool indoors = here.b > 0.25 && here.b < 0.75;
 
@@ -198,7 +203,7 @@ void fragment() {
 		for (int r = 1; r <= 6 && shore > 6.0 && here.g < 0.3; r++) {
 			for (int a = 0; a < 8; a++) {
 				vec2 offset = round(DIRECTIONS[a] * float(r));
-				if (!is_water(texture(screen, uv + offset * one).rgb)) {
+				if (!is_water(tile_color(uv + offset * one))) {
 					shore = float(r);
 					break;
 				}
@@ -221,7 +226,7 @@ void fragment() {
 			int same = 0;
 			for (int y = -1; y <= 1; y++) {
 				for (int x = -1; x <= 1; x++) {
-					vec3 near = texture(screen, uv + vec2(float(x), float(y)) * one).rgb;
+					vec3 near = tile_color(uv + vec2(float(x), float(y)) * one);
 					if (road ? is_grey(near) : is_green(near)) same++;
 				}
 			}
@@ -231,5 +236,5 @@ void fragment() {
 		}
 	}
 
-	COLOR = vec4(c, 1.0);
+	COLOR = vec4(to_linear(c), 1.0);
 }

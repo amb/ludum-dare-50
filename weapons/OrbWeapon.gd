@@ -23,6 +23,7 @@ func applyMods(mods):
 	orbitRadius = wp_zero.orbit_radius * mods.area.value
 	weapon.damage.low = int(wp_zero.damage.low * mods.damage.value)
 	weapon.damage.add = int(wp_zero.damage.add * mods.damage.value)
+	weapon.damage.knockback = wp_zero.damage.knockback * mods.knockback.value
 	# For orbs the timer is the time of one full turn
 	weapon.timer_delay = wp_zero.timer_delay / mods.cast.value
 	_set_orb_count(1 + mods.projectiles.level)
@@ -45,7 +46,7 @@ func _make_orb() -> Area2D:
 	var shadow := Sprite2D.new()
 	shadow.texture = preload("res://assets/floor_shadow.png")
 	shadow.vframes = 2
-	shadow.modulate.a = 0.376
+	shadow.modulate.a = 0.64
 	orb.add_child(shadow)
 	var sprite := Sprite2D.new()
 	sprite.texture = weapon.texture

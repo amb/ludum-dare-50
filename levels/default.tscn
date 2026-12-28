@@ -26,6 +26,9 @@
 
 [sub_resource type="Shader" id="87"]
 code = "shader_type canvas_item;
+// The overworld recolors the ground and lights it after that
+render_mode unshaded;
+#include \"res://shaders/color.gdshaderinc\"
 uniform sampler2D tex_water : source_color;
 uniform vec3 WaterPosition;
 
@@ -40,7 +43,7 @@ void fragment() {
 	vec3 scol_min = vec3(0.30000, 0.40000, 0.80000);
 	bool n_out5p0;
 	{
-		bvec3 _bv = greaterThan(tiles_rgb, scol_min);
+		bvec3 _bv = greaterThan(to_srgb(tiles_rgb), scol_min);
 		n_out5p0 = all(_bv);
 	}
 
@@ -48,7 +51,7 @@ void fragment() {
 	vec3 scol_max = vec3(0.40000, 0.50000, 0.90000);
 	bool n_out6p0;
 	{
-		bvec3 _bv = lessThan(tiles_rgb, scol_max);
+		bvec3 _bv = lessThan(to_srgb(tiles_rgb), scol_max);
 		n_out6p0 = all(_bv);
 	}
 
@@ -222,7 +225,7 @@ remote_path = NodePath("../../../Camera2D")
 remote_path = NodePath("../../../PlayerGemPickup")
 
 [node name="Shadow" type="Sprite2D" parent="Node2D/Player" unique_id=810462511]
-modulate = Color(1, 1, 1, 0.376471)
+modulate = Color(1, 1, 1, 0.64)
 texture = ExtResource("16")
 vframes = 2
 frame = 1

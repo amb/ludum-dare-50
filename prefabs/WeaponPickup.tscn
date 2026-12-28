@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://biy8ec8dx8jmj" path="res://prefabs/WeaponPickup.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://b3rbgj7gvr1t1" path="res://assets/floor_shadow.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://bqcm7k3kba46a" path="res://assets/frame16.png" id="3"]
+[ext_resource type="PackedScene" path="res://lights/drop.tscn" id="light"]
 
 [sub_resource type="CircleShape2D" id="1"]
 radius = 8.0
@@ -12,7 +13,7 @@ collision_layer = 32
 script = ExtResource("1")
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=1307738861]
-modulate = Color(1, 1, 1, 0.376471)
+modulate = Color(1, 1, 1, 0.64)
 texture = ExtResource("2")
 vframes = 2
 frame = 1
@@ -25,5 +26,7 @@ texture = ExtResource("3")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1323768779]
 shape = SubResource("1")
+
+[node name="Light" parent="." instance=ExtResource("light")]
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
