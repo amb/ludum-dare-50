@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://ew2n0nskpnl5" path="res://scripts/EnemySpawnTable.gd" id="1"]
 [ext_resource type="Script" uid="uid://dt846bn5qft5j" path="res://scripts/EnemySpawn.gd" id="2"]
 [ext_resource type="Resource" uid="uid://csyil1vfy5m0k" path="res://resources/enemies/ogre.tres" id="ogre"]
-[ext_resource type="Resource" path="res://resources/enemies/rat.tres" id="rat"]
-[ext_resource type="Resource" path="res://resources/enemies/skeleton.tres" id="skeleton"]
+[ext_resource type="Resource" uid="uid://b50414mmwx4ax" path="res://resources/enemies/rat.tres" id="rat"]
+[ext_resource type="Resource" uid="uid://cfh4sq5le425h" path="res://resources/enemies/skeleton.tres" id="skeleton"]
 
 [sub_resource type="Resource" id="spawn_skeleton"]
 resource_name = "skeleton"

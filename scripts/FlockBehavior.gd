@@ -1,8 +1,11 @@
 class_name FlockBehavior
 extends EnemyBehavior
-# Boids. The flock is the swarm the enemy was spawned with.
+# Boids. The flock is everyone of the same type nearby, or only the swarm the
+# enemy was spawned with.
 
-## How far, in pixels, others of the swarm are noticed
+## Flock with everyone of the same type, not only with the swarm it was spawned with
+@export var join_others := true
+## How far, in pixels, others of the flock are noticed. Farther is slower.
 @export var neighbor_radius := 80.0
 ## Closer than this, in pixels, they move away from each other
 @export var separation_distance := 22.0
@@ -21,6 +24,29 @@ extends EnemyBehavior
 
 # How far ahead must be free of obstacles
 const LOOK_AHEAD = 24.0
+const ENEMY_LAYER = 2
+# Godot finds them in no particular order, so this has to be enough for a whole crowd
+const MAX_FOUND = 256
+
+var query := PhysicsShapeQueryParameters2D.new()
+var circle := CircleShape2D.new()
+
+func _init():
+	query.shape = circle
+	query.collision_mask = ENEMY_LAYER
+
+# Godot's physics already knows who is where, so nobody has to go through all enemies
+func _find_flock(enemy: RigidBody2D) -> Array:
+	if not join_others:
+		return enemy.swarm
+	circle.radius = neighbor_radius
+	query.transform = Transform2D(0.0, enemy.global_position)
+	var found := enemy.get_world_2d().direct_space_state.intersect_shape(query, MAX_FOUND)
+	var flock := []
+	for hit in found:
+		if hit.collider.type == enemy.type:
+			flock.append(hit.collider)
+	return flock
 
 func steer(enemy: RigidBody2D, direction: Vector2) -> Vector2:
 	var pos := enemy.global_position
@@ -28,7 +54,7 @@ func steer(enemy: RigidBody2D, direction: Vector2) -> Vector2:
 	var heading := Vector2.ZERO
 	var center := Vector2.ZERO
 	var count := 0
-	for other in enemy.swarm:
+	for other in _find_flock(enemy):
 		if other == enemy or other.health <= 0.0:
 			continue
 		var offset: Vector2 = pos - other.global_position

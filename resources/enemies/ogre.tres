@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c48mf4tyj6voj" path="res://scripts/EnemyType.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://d35yet7nf4vrn" path="res://assets/ogre.png" id="2"]
-[ext_resource type="Resource" path="res://resources/enemies/ogre_rage.tres" id="3"]
+[ext_resource type="Resource" uid="uid://dxqyoufj8kmf5" path="res://resources/enemies/ogre_rage.tres" id="3"]
 
 [resource]
 script = ExtResource("1")

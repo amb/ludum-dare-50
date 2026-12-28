@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1")
+neighbor_radius = 48.0

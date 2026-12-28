@@ -5,10 +5,10 @@
 [ext_resource type="Script" uid="uid://bwp61ffj3pw3t" path="res://scripts/WorldMap.gd" id="3_v6dcq"]
 [ext_resource type="TileSet" uid="uid://dne1to0pihfgp" path="res://assets/map_tileset.tres" id="4_gc42j"]
 [ext_resource type="Texture2D" uid="uid://rhgtp3414i4h" path="res://assets/water_tile.png" id="5_a0qid"]
-[ext_resource type="Shader" path="res://shaders/walls.gdshader" id="6_s3uwu"]
+[ext_resource type="Shader" uid="uid://dctpxasryfofm" path="res://shaders/walls.gdshader" id="6_s3uwu"]
 [ext_resource type="Script" uid="uid://c7ph1o2xgkv3s" path="res://scripts/WorldSpawner.gd" id="7_sr4nn"]
 [ext_resource type="Resource" uid="uid://b4rx5pqnvsots" path="res://resources/enemies/overworld_spawns.tres" id="8_bclx8"]
-[ext_resource type="PackedScene" path="res://prefabs/Enemy.tscn" id="9_k2qj7"]
+[ext_resource type="PackedScene" uid="uid://7p81aqcrqkyr" path="res://prefabs/Enemy.tscn" id="9_k2qj7"]
 [ext_resource type="Script" uid="uid://bamabji2wgb05" path="res://scripts/Player.gd" id="10_3l0u8"]
 [ext_resource type="Script" uid="uid://ciliikueteid4" path="res://scripts/WeaponDrops.gd" id="11_8qh5h"]
 [ext_resource type="Script" uid="uid://chqmvu3bmfq0a" path="res://scripts/PathFinder.gd" id="12_06s80"]
@@ -19,7 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://beluups4vh0hh" path="res://assets/hp_bar_under.png" id="17_v55mt"]
 [ext_resource type="Texture2D" uid="uid://n3kn6nwkqtnx" path="res://assets/hp_bar_over.png" id="18_wjfau"]
 [ext_resource type="PackedScene" path="res://lights/hero.tscn" id="19_4t5mg"]
-[ext_resource type="Shader" path="res://shaders/nature.gdshader" id="22_cmkje"]
+[ext_resource type="Shader" uid="uid://dbi1wkm04q26a" path="res://shaders/nature.gdshader" id="22_cmkje"]
 [ext_resource type="Theme" uid="uid://p5rinmro568v" path="res://theme_gui.tres" id="23_jtoyk"]
 [ext_resource type="Script" uid="uid://bdysjmepdyooa" path="res://scripts/LevelPopup.gd" id="24_o7qjs"]
 [ext_resource type="Script" uid="uid://q7srquofkus7" path="res://scripts/PixelLabel.gd" id="25_1iups"]
@@ -33,7 +33,7 @@
 [ext_resource type="Script" uid="uid://rpxlhe4w55is" path="res://scripts/RunRecorder.gd" id="33_vrhcx"]
 [ext_resource type="Script" uid="uid://dyeibp5ajmisd" path="res://scripts/TownItems.gd" id="34_jp74d"]
 [ext_resource type="Script" uid="uid://bb1e8hpucrvi5" path="res://scripts/WorldVisuals.gd" id="35_2o4ln"]
-[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="36_pkwdp"]
+[ext_resource type="Shader" uid="uid://dv15sn1at2bvl" path="res://shaders/ground.gdshader" id="36_pkwdp"]
 
 [sub_resource type="CanvasItemMaterial" id="unshaded"]
 light_mode = 1
@@ -154,15 +154,15 @@ _data = {
 
 [sub_resource type="ShaderMaterial" id="walls"]
 shader = ExtResource("6_s3uwu")
-shader_parameter/softness = null
+shader_parameter/softness = 1.0
 
 [sub_resource type="CircleShape2D" id="5"]
 radius = 5.0
 
 [sub_resource type="ShaderMaterial" id="nature"]
 shader = ExtResource("22_cmkje")
-shader_parameter/wind = null
-shader_parameter/softness = null
+shader_parameter/wind = true
+shader_parameter/softness = 1.0
 
 [sub_resource type="CircleShape2D" id="80"]
 radius = 24.0
@@ -180,8 +180,8 @@ border_color = Color(0, 0, 0, 1)
 
 [sub_resource type="ShaderMaterial" id="ground"]
 shader = ExtResource("36_pkwdp")
-shader_parameter/zoom = null
-shader_parameter/softness = null
+shader_parameter/zoom = 2.0
+shader_parameter/softness = 1.0
 
 [sub_resource type="CanvasItemMaterial" id="multiply"]
 blend_mode = 3
@@ -211,13 +211,13 @@ script = ExtResource("2_6gx7i")
 
 [node name="MapGenerator" type="Node2D" parent="." unique_id=1993403173]
 script = ExtResource("3_v6dcq")
-tiles_objects_path = NodePath("../Node2D/Tiles Objects")
-tiles_shadows_path = NodePath("../ShadowGroup/Tiles Shadows")
-player_path = NodePath("../Node2D/Player")
 tiles_base_path = NodePath("../Tiles Base")
 tiles_ground_path = NodePath("../Tiles Ground")
 tiles_blocking_path = NodePath("../Node2D/Tiles Blocking")
+tiles_objects_path = NodePath("../Node2D/Tiles Objects")
+tiles_shadows_path = NodePath("../ShadowGroup/Tiles Shadows")
 map_tileset = ExtResource("4_gc42j")
+player_path = NodePath("../Node2D/Player")
 
 [node name="Tiles Base" type="TileMapLayer" parent="." unique_id=1594132062 groups=["world"]]
 z_index = -100
@@ -244,11 +244,11 @@ rendering_quadrant_size = 4
 
 [node name="SimpleSpawner" type="Node2D" parent="Node2D" unique_id=1975711905]
 script = ExtResource("7_sr4nn")
-spawn_table = ExtResource("8_bclx8")
 spawnItem = ExtResource("9_k2qj7")
 isRunning = true
 tracking_path = NodePath("../Player")
 map_source_path = NodePath("../../MapGenerator")
+spawn_table = ExtResource("8_bclx8")
 
 [node name="Player" type="CharacterBody2D" parent="Node2D" unique_id=625193948]
 collision_mask = 241
