@@ -35,8 +35,6 @@ const DEEPEST = 5
 	set(value):
 		wind = value
 		_apply_settings()
-## How many pixels enemies bob when they walk
-@export var walk_bob := 2.0
 
 @export var map_source_path: NodePath
 @export var player_path: NodePath
@@ -55,7 +53,6 @@ var camera: Camera2D
 var playerParts := {}
 # Middles of the rooms, in pixels
 var rooms: Array[Vector2] = []
-var clock := 0.0
 
 func _ready():
 	# After everything has moved
@@ -145,11 +142,9 @@ func _get_water_depths(size: int) -> PackedByteArray:
 
 # --- Every frame ---
 
-func _process(delta):
-	clock += delta
+func _process(_delta):
 	if is_instance_valid(player):
 		_put_player_on_grid()
-	_bob_enemies()
 	_place_ground()
 	_place_room_lights()
 
@@ -161,17 +156,6 @@ func _put_player_on_grid() -> void:
 	camera.force_update_scroll()
 	for part in playerParts:
 		part.position = playerParts[part] + spot - player.global_position
-
-func _bob_enemies() -> void:
-	for enemy in get_tree().get_nodes_in_group("enemy"):
-		if not enemy is RigidBody2D:
-			continue
-		var sprite: Sprite2D = enemy.get_node("Sprite2D")
-		var bob := 0.0
-		if enemy.linear_velocity.length_squared() > 36.0:
-			bob = roundf(absf(sin(clock * 11.0 + enemy.get_instance_id() % 7)) * walk_bob)
-		# The same place as in Enemy.gd
-		sprite.position.y = 1.0 - sprite.texture.get_height() / 2.0 - bob
 
 func _place_ground() -> void:
 	var view := get_viewport_rect().size / camera.zoom

@@ -18,9 +18,12 @@ var damageFactor := 1.0
 # Seconds, for behaviors that need it
 var chaseTime := 0.0
 # The state that was last shown over its head, and when each was, in ms
-var markedState := EnemyState.IDLE
+var markedState : int = EnemyState.IDLE
 var markTimes := {}
 const MARK_PAUSE = 3000
+# Pixels per second, slower than this doesn't look like walking
+const WALK_SPEED = 6.0
+@onready var animationPlayer: AnimationPlayer = $AnimationPlayer
 @onready var touchingTarget = false
 
 enum EnemyState {IDLE, CHASING, TRACKING}
@@ -328,6 +331,18 @@ func _destroy():
 
 func _integrate_forces(_body_state):
 	constant_force = movementVector
+	_animate_walk()
+
+func _animate_walk():
+	var walking := linear_velocity.length() > WALK_SPEED
+	if walking == animationPlayer.is_playing():
+		return
+	if walking:
+		animationPlayer.play("walk")
+		# So that a swarm doesn't walk in step
+		animationPlayer.seek(randf() * animationPlayer.current_animation_length)
+	else:
+		animationPlayer.stop()
 
 func _on_EnemyMob_body_entered(body):
 	if not body.is_in_group("enemy"):
@@ -340,10 +355,3 @@ func _on_EnemyMob_body_exited(body):
 	if not body.is_in_group("enemy"):
 		if body.name == "Player":
 			touchingTarget = false
-
-func _on_Area2D_body_entered(body):
-	# Drowning
-	if not body.is_in_group("enemy"):
-#		_death()
-		_destroy()
-		
