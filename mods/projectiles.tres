@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ModData" format=3]
+[gd_resource type="Resource" script_class="ModData" format=3 uid="uid://bs00cbedp0oio"]
 
-[ext_resource type="Script" path="res://scripts/ModData.gd" id="1"]
+[ext_resource type="Script" uid="uid://c2p6ncwbx3pud" path="res://scripts/ModData.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bd2ytqneqgvyg" path="res://assets/pixel_icons/T_MultiShot.tga.png" id="2"]
 
 [resource]

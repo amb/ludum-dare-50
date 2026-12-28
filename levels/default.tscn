@@ -21,19 +21,8 @@
 [ext_resource type="TileSet" uid="uid://dne1to0pihfgp" path="res://assets/map_tileset.tres" id="20"]
 [ext_resource type="Script" uid="uid://ciliikueteid4" path="res://scripts/WeaponDrops.gd" id="21"]
 [ext_resource type="Script" uid="uid://c11g6qp6gmqlh" path="res://scripts/WeaponsBar.gd" id="22"]
-[ext_resource type="Script" path="res://scripts/PixelLabel.gd" id="24"]
 [ext_resource type="Texture2D" uid="uid://bqcm7k3kba46a" path="res://assets/frame16.png" id="23"]
-
-[sub_resource type="StyleBoxFlat" id="exp_bar_back"]
-bg_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="exp_bar_fill"]
-bg_color = Color(0.35686275, 0.43137255, 0.88235295, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 1)
+[ext_resource type="Script" uid="uid://q7srquofkus7" path="res://scripts/PixelLabel.gd" id="24"]
 
 [sub_resource type="Shader" id="87"]
 code = "shader_type canvas_item;
@@ -152,6 +141,17 @@ radius = 5.0
 [sub_resource type="CircleShape2D" id="80"]
 radius = 24.0
 
+[sub_resource type="StyleBoxFlat" id="exp_bar_back"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="exp_bar_fill"]
+bg_color = Color(0.35686275, 0.43137255, 0.88235295, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+
 [node name="Root" type="Node2D" unique_id=841936182]
 script = ExtResource("11")
 time_label_path = NodePath("CanvasLayer/Control/ExpBar/Time")
@@ -201,9 +201,9 @@ path_finder_path = NodePath("PathFinder")
 mod_manager_path = NodePath("../../ModManager")
 level_label_path = NodePath("../../CanvasLayer/Control/ExpBar/Level")
 upgrade_icons_path = NodePath("../../CanvasLayer/Control/UpgradeIcons")
-exp_bar_path = NodePath("../../CanvasLayer/Control/ExpBar")
 level_up_panel_path = NodePath("../../CanvasLayer/Control/CenterContainer/LevelUpBox")
 hp_bar_path = NodePath("PlayerHPbar")
+exp_bar_path = NodePath("../../CanvasLayer/Control/ExpBar")
 map_source_path = NodePath("../../MapGenerator")
 weapons_bar_path = NodePath("../../CanvasLayer/Control/WeaponsBar")
 
@@ -341,7 +341,7 @@ mod_manager_path = NodePath("../../../../ModManager")
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Control/CenterContainer/LevelUpBox" unique_id=360235636]
 layout_mode = 2
 
-[node name="ExpBar" type="ProgressBar" parent="CanvasLayer/Control"]
+[node name="ExpBar" type="ProgressBar" parent="CanvasLayer/Control" unique_id=1209966866]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 1
 anchors_preset = 10
@@ -354,7 +354,7 @@ theme_override_styles/fill = SubResource("exp_bar_fill")
 step = 0.0
 show_percentage = false
 
-[node name="Level" type="Control" parent="CanvasLayer/Control/ExpBar"]
+[node name="Level" type="Control" parent="CanvasLayer/Control/ExpBar" unique_id=242611220]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -366,7 +366,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("24")
 
-[node name="Time" type="Control" parent="CanvasLayer/Control/ExpBar"]
+[node name="Time" type="Control" parent="CanvasLayer/Control/ExpBar" unique_id=1021039632]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -380,7 +380,7 @@ script = ExtResource("24")
 text = "Time: 00:00"
 align_right = true
 
-[node name="UpgradeIcons" type="HBoxContainer" parent="CanvasLayer/Control"]
+[node name="UpgradeIcons" type="HBoxContainer" parent="CanvasLayer/Control" unique_id=1376507004]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 28.0

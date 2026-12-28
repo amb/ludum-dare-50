@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="WeaponData" format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://uw8673vb8kr"]
 
-[ext_resource type="Script" path="res://weapons/WeaponData.gd" id="1"]
-[ext_resource type="Texture2D" path="res://weapons/textures/firebolt.png" id="2"]
-[ext_resource type="Script" path="res://weapons/WeaponDamageData.gd" id="3"]
-[ext_resource type="Script" path="res://weapons/FireboltWeapon.gd" id="4"]
-[ext_resource type="Shader" path="res://weapons/shaders/firebolt.gdshader" id="5"]
+[ext_resource type="Script" uid="uid://napkcmhbcqxq" path="res://weapons/WeaponData.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://xv7gd68ctbk2" path="res://weapons/textures/firebolt.png" id="2"]
+[ext_resource type="Script" uid="uid://btw2vmh24fk5w" path="res://weapons/WeaponDamageData.gd" id="3"]
+[ext_resource type="Script" uid="uid://tbvf5q5jlq12" path="res://weapons/FireboltWeapon.gd" id="4"]
+[ext_resource type="Shader" uid="uid://dkkld0lxqae6l" path="res://weapons/shaders/firebolt.gdshader" id="5"]
 
 [sub_resource type="Resource" id="WeaponDamageData_firebolt"]
 script = ExtResource("3")
@@ -14,6 +14,8 @@ knockback = 0.2
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_firebolt"]
 shader = ExtResource("5")
+shader_parameter/speed = 14.0
+shader_parameter/tail = 0.5
 
 [resource]
 script = ExtResource("1")
@@ -24,8 +26,8 @@ texture = ExtResource("2")
 material = SubResource("ShaderMaterial_firebolt")
 velocity = 200.0
 uses_projectiles = true
-uses_range = true
 attack_range = 160.0
+uses_range = true
 fan_angle = 12.0
 targeting = "area_nearest"
 damage = SubResource("WeaponDamageData_firebolt")

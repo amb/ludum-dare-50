@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://kigdt4h0icf"]
 
-[ext_resource type="Script" path="res://global/QuitKey.gd" id="quit_key"]
-[ext_resource type="Script" path="res://global/SceneChanger.gd" id="1"]
+[ext_resource type="Script" uid="uid://chiacdegs6dlj" path="res://global/SceneChanger.gd" id="1"]
+[ext_resource type="Script" uid="uid://bncyoxbr6k36b" path="res://global/QuitKey.gd" id="quit_key"]
 
 [sub_resource type="VisualShaderNodeInput" id="91"]
 output_port_for_preview = 0
@@ -83,30 +83,38 @@ tracks/0/keys = {
 "values": [600.0]
 }
 
-[node name="SceneChanger" type="Node2D"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_vl7gm"]
+_data = {
+&"FadeIn": SubResource("89"),
+&"RESET": SubResource("90")
+}
+
+[node name="SceneChanger" type="Node2D" unique_id=751826705]
 script = ExtResource("1")
 
-[node name="FadeOut" type="CanvasLayer" parent="."]
+[node name="FadeOut" type="CanvasLayer" parent="." unique_id=1996734557]
 layer = 10
 
-[node name="Control" type="Control" parent="FadeOut"]
+[node name="Control" type="Control" parent="FadeOut" unique_id=1022591411]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="FadeOutCircle" type="ColorRect" parent="FadeOut/Control"]
+[node name="FadeOutCircle" type="ColorRect" parent="FadeOut/Control" unique_id=1139362791]
 material = SubResource("86")
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="FadeOut"]
-root_node = NodePath("../..")
+[node name="AnimationPlayer" type="AnimationPlayer" parent="FadeOut" unique_id=329902535]
 reset_on_save = false
-anims/FadeIn = SubResource("89")
-anims/RESET = SubResource("90")
+root_node = NodePath("../..")
+libraries/ = SubResource("AnimationLibrary_vl7gm")
 
-[node name="QuitKey" type="Node" parent="."]
+[node name="QuitKey" type="Node" parent="." unique_id=510470765]
 process_mode = 3
 script = ExtResource("quit_key")

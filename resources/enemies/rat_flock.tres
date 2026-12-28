@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="FlockBehavior" format=3]
+[gd_resource type="Resource" script_class="FlockBehavior" format=3 uid="uid://diajk5hf0fg5q"]
 
-[ext_resource type="Script" path="res://scripts/FlockBehavior.gd" id="1"]
+[ext_resource type="Script" uid="uid://2u66u1kckiix" path="res://scripts/FlockBehavior.gd" id="1"]
 
 [resource]
 script = ExtResource("1")

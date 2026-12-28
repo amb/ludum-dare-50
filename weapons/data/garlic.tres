@@ -14,6 +14,7 @@ knockback = 0.5
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_area"]
 shader = ExtResource("5")
+shader_parameter/pulse = 1.0
 
 [resource]
 script = ExtResource("1")

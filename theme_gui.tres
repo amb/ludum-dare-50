@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://p5rinmro568v"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/alagard.ttf" id="1"]
+[ext_resource type="FontFile" uid="uid://dvp55b0cvltc0" path="res://assets/fonts/alagard.ttf" id="1"]
 
 [resource]
 default_font = ExtResource("1")

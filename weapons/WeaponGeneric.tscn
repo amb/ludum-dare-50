@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bhkm8c2uey4id"]
 
-[ext_resource type="Script" path="res://weapons/Weapon.gd" id="1"]
+[ext_resource type="Script" uid="uid://bgn5yn22eenre" path="res://weapons/Weapon.gd" id="1"]
 
-[node name="WeaponArea" type="Area2D"]
+[node name="WeaponArea" type="Area2D" unique_id=116186807]
 collision_layer = 8
 collision_mask = 6
 script = ExtResource("1")

@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://bvta8wip11o2e"]
 
-[ext_resource type="Texture2D" path="res://assets/tiles_shadows.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://bgas217pt7kph" path="res://assets/tiles_shadows.png" id="1"]
 
 [sub_resource type="TileSetAtlasSource" id="shadows"]
 resource_name = "small_tree_pine_big_tree_rock"

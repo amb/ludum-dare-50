@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ModData" format=3]
+[gd_resource type="Resource" script_class="ModData" format=3 uid="uid://b3mnptjjhmue0"]
 
-[ext_resource type="Script" path="res://scripts/ModData.gd" id="1"]
+[ext_resource type="Script" uid="uid://c2p6ncwbx3pud" path="res://scripts/ModData.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://blmrvknhur2k2" path="res://assets/pixel_icons/234.tga.png" id="2"]
 
 [resource]
@@ -8,8 +8,5 @@ script = ExtResource("1")
 id = "cast"
 description = "Lower cast time"
 icon = ExtResource("2")
-multiply = 1.0
 increase = 0.1
-level = 0
 max_level = 4
-value = 1.0

@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="RageBehavior" format=3]
+[gd_resource type="Resource" script_class="RageBehavior" format=3 uid="uid://dxqyoufj8kmf5"]
 
-[ext_resource type="Script" path="res://scripts/RageBehavior.gd" id="1"]
+[ext_resource type="Script" uid="uid://cg8v6akaelhwq" path="res://scripts/RageBehavior.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-interval = 0.25
 speed_growth = 0.05
 damage_growth = 0.05
 full_tint_time = 20.0
+interval = 0.25
