@@ -1,57 +1,79 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://be4uditqnre66"]
 
-[ext_resource type="PackedScene" path="res://levels/default.tscn" id="1"]
-[ext_resource type="Script" path="res://scripts/WorldMap.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/WorldSpawner.gd" id="3"]
-[ext_resource type="TileSet" path="res://assets/map_tileset.tres" id="4"]
-[ext_resource type="PackedScene" path="res://prefabs/Enemy.tscn" id="5"]
-[ext_resource type="Resource" path="res://resources/enemies/overworld_spawns.tres" id="6"]
-[ext_resource type="Script" path="res://scripts/FloatingText.gd" id="7"]
-[ext_resource type="Script" path="res://scripts/Minimap.gd" id="8"]
-[ext_resource type="Script" path="res://scripts/Shadows.gd" id="9"]
-[ext_resource type="TileSet" path="res://assets/shadow_tileset.tres" id="10"]
-[ext_resource type="Script" path="res://scripts/RunRecorder.gd" id="11"]
-[ext_resource type="Script" path="res://scripts/TownItems.gd" id="12"]
+[ext_resource type="PackedScene" uid="uid://cywqkriroyu47" path="res://levels/default.tscn" id="1"]
+[ext_resource type="Script" uid="uid://bwp61ffj3pw3t" path="res://scripts/WorldMap.gd" id="2"]
+[ext_resource type="Script" uid="uid://c7ph1o2xgkv3s" path="res://scripts/WorldSpawner.gd" id="3"]
+[ext_resource type="TileSet" uid="uid://dne1to0pihfgp" path="res://assets/map_tileset.tres" id="4"]
+[ext_resource type="Resource" uid="uid://b4rx5pqnvsots" path="res://resources/enemies/overworld_spawns.tres" id="6"]
+[ext_resource type="Script" uid="uid://bj23msvxol7gu" path="res://scripts/FloatingText.gd" id="7"]
+[ext_resource type="Script" uid="uid://csv3lbtt0n1pd" path="res://scripts/Minimap.gd" id="8"]
+[ext_resource type="Script" uid="uid://bg2snbooduq1m" path="res://scripts/Shadows.gd" id="9"]
+[ext_resource type="TileSet" uid="uid://bvta8wip11o2e" path="res://assets/shadow_tileset.tres" id="10"]
+[ext_resource type="Script" uid="uid://rpxlhe4w55is" path="res://scripts/RunRecorder.gd" id="11"]
+[ext_resource type="Script" uid="uid://dyeibp5ajmisd" path="res://scripts/TownItems.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/WorldVisuals.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/PixelBits.gd" id="14"]
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="15"]
+[ext_resource type="Shader" path="res://shaders/world_light.gdshader" id="16"]
+[ext_resource type="Shader" path="res://shaders/nature.gdshader" id="17"]
+[ext_resource type="Shader" path="res://shaders/walls.gdshader" id="18"]
 
-[node name="Root" instance=ExtResource("1")]
+[sub_resource type="ShaderMaterial" id="nature"]
+shader = ExtResource("17")
 
-[node name="MapGenerator" parent="."]
+[sub_resource type="ShaderMaterial" id="walls"]
+shader = ExtResource("18")
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("15")
+
+[sub_resource type="ShaderMaterial" id="light"]
+shader = ExtResource("16")
+
+[node name="Root" unique_id=96823085 instance=ExtResource("1")]
+
+[node name="MapGenerator" parent="." index="1" unique_id=1993403173]
 script = ExtResource("2")
 tiles_objects_path = NodePath("../Node2D/Tiles Objects")
 tiles_shadows_path = NodePath("../ShadowGroup/Tiles Shadows")
 player_path = NodePath("../Node2D/Player")
-tiles_base_path = NodePath("../Tiles Base")
-tiles_ground_path = NodePath("../Tiles Ground")
-tiles_blocking_path = NodePath("../Node2D/Tiles Blocking")
-map_tileset = ExtResource("4")
+world_seed = 0
+town_count = 7
+town_radius = 14
+extra_roads = 4
+water_amount = 0.14
+grass_amount = 0.6
+forest_amount = 0.3
 
-[node name="Tiles Objects" type="TileMapLayer" parent="Node2D"]
-y_sort_enabled = true
-tile_set = ExtResource("4")
+[node name="Tiles Blocking" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="0" unique_id=652449326]
+z_index = -1
+material = SubResource("walls")
 
-[node name="SimpleSpawner" parent="Node2D"]
+[node name="SimpleSpawner" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="1" unique_id=1975711905]
 script = ExtResource("3")
-spawnItem = ExtResource("5")
 spawn_table = ExtResource("6")
-isRunning = true
-tracking_path = NodePath("../Player")
-map_source_path = NodePath("../../MapGenerator")
+start_interval = 2.0
+shortest_interval = 0.25
+max_enemies = 40
+more_enemies_per_minute = 40
+health_growth = 0.44
 
-[node name="Player" parent="Node2D"]
+[node name="Player" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="2" unique_id=625193948]
 starting_weapon = "firebolt"
 
-[node name="WeaponDrops" parent="Node2D/Player"]
+[node name="WeaponDrops" parent="Node2D/Player" index="0" unique_id=1628278292]
 magnet_interval = 120.0
 
-[node name="PathFinder" parent="Node2D/Player"]
+[node name="PathFinder" parent="Node2D/Player" index="1" unique_id=244427804]
 djkTilesPaths = [NodePath("../../../Tiles Ground"), NodePath("../../Tiles Blocking"), NodePath("../../Tiles Objects")]
 around_obstacles = true
 
-[node name="FloatingText" type="Node2D" parent="."]
-z_index = 100
-script = ExtResource("7")
+[node name="Tiles Objects" type="TileMapLayer" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="3" unique_id=594567823]
+material = SubResource("nature")
+y_sort_enabled = true
+tile_set = ExtResource("4")
 
-[node name="WeaponsBar" parent="CanvasLayer/Control"]
+[node name="WeaponsBar" parent="CanvasLayer/Control" parent_id_path=PackedInt32Array(1040986570) index="4" unique_id=306029110]
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -192.0
@@ -59,11 +81,11 @@ offset_top = -52.0
 offset_right = -104.0
 offset_bottom = -34.0
 
-[node name="HBoxContainer" parent="CanvasLayer/Control/WeaponsBar"]
+[node name="HBoxContainer" parent="CanvasLayer/Control/WeaponsBar" index="0" unique_id=550706268]
 size_flags_horizontal = 3
 alignment = 2
 
-[node name="Minimap" type="Control" parent="CanvasLayer/Control"]
+[node name="Minimap" type="Control" parent="CanvasLayer/Control" parent_id_path=PackedInt32Array(1040986570) index="5" unique_id=1329630012]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -78,24 +100,57 @@ script = ExtResource("8")
 map_source_path = NodePath("../../../MapGenerator")
 player_path = NodePath("../../../Node2D/Player")
 
-[node name="ShadowGroup" type="CanvasGroup" parent="."]
-z_index = -50
-self_modulate = Color(1, 1, 1, 0.35)
+[node name="FloatingText" type="Node2D" parent="." index="8" unique_id=1977193263]
+z_index = 100
+script = ExtResource("7")
 
-[node name="Tiles Shadows" type="TileMapLayer" parent="ShadowGroup"]
+[node name="ShadowGroup" type="CanvasGroup" parent="." index="9" unique_id=649008319]
+self_modulate = Color(1, 1, 1, 0.35)
+z_index = -50
+
+[node name="Tiles Shadows" type="TileMapLayer" parent="ShadowGroup" index="0" unique_id=1854841325]
 tile_set = ExtResource("10")
 collision_enabled = false
 navigation_enabled = false
 
-[node name="Shadows" type="Node2D" parent="ShadowGroup"]
+[node name="Shadows" type="Node2D" parent="ShadowGroup" index="1" unique_id=292048838]
 script = ExtResource("9")
 entities_path = NodePath("../../Node2D")
 
-[node name="RunRecorder" type="Node" parent="."]
+[node name="RunRecorder" type="Node" parent="." index="10" unique_id=1548943655]
 script = ExtResource("11")
 
-[node name="TownItems" type="Node" parent="."]
+[node name="TownItems" type="Node" parent="." index="11" unique_id=341882741]
 script = ExtResource("12")
 map_source_path = NodePath("../MapGenerator")
 mod_manager_path = NodePath("../ModManager")
 entities_path = NodePath("../Node2D")
+
+[node name="PixelBits" type="Node2D" parent="."]
+z_index = 50
+script = ExtResource("14")
+
+[node name="WorldVisuals" type="Node2D" parent="."]
+script = ExtResource("13")
+map_source_path = NodePath("../MapGenerator")
+player_path = NodePath("../Node2D/Player")
+camera_path = NodePath("../Camera2D")
+tiles_objects_path = NodePath("../Node2D/Tiles Objects")
+
+[node name="GroundCopy" type="BackBufferCopy" parent="WorldVisuals"]
+z_index = -99
+copy_mode = 2
+
+[node name="Ground" type="ColorRect" parent="WorldVisuals"]
+z_index = -99
+material = SubResource("ground")
+mouse_filter = 2
+
+[node name="LightCopy" type="BackBufferCopy" parent="WorldVisuals"]
+z_index = 99
+copy_mode = 2
+
+[node name="Light" type="ColorRect" parent="WorldVisuals"]
+z_index = 99
+material = SubResource("light")
+mouse_filter = 2

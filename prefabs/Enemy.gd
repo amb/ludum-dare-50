@@ -128,6 +128,7 @@ func takeDamage(amount, weapon_name := ""):
 		minf(amount, health), get_type_name(), amount >= health)
 	health -= amount
 	get_tree().call_group("floating_text", "show_damage", amount, get_head_position())
+	get_tree().call_group("pixel_bits", "show_hit" if health > 0.0 else "show_death", self)
 	$Sprite2D.set_material(currentMaterial)
 	if health <= 0.0:
 		_death()

@@ -12,6 +12,7 @@ var start := Vector2.ZERO
 var sprite: Sprite2D
 
 func setup(wp: Resource, aim_at: Node2D, start_direction: Vector2):
+	add_to_group("missile")
 	weapon = wp
 	target = aim_at
 	direction = start_direction

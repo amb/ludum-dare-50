@@ -49,7 +49,8 @@ func _activate():
 		scale.x = weapon.initial_scale
 		scale.y = weapon.initial_scale
 		if weapon.ground_sprite:
-			sprite.z_index = -1
+			# On the ground: above the shadows, below the walls
+			sprite.z_index = -2
 		sprite.modulate.a = weapon.opacity
 		sprite.visible = false
 		add_child(sprite)

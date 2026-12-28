@@ -50,6 +50,12 @@ const SHADOWS = {
 	ROCKS[1]: Vector2i(3, 0),
 }
 
+# Trees, rocks and plants come in this many versions, each a few pixels off the
+# middle of the tile. They are alternative tiles 1 and up, 0 is in the middle.
+const SCATTER = 16
+# Plants have one more version for each of these: half a tile towards that corner
+const CORNERS = [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
+
 @export var tiles_objects_path: NodePath
 @export var tiles_shadows_path: NodePath
 @export var player_path: NodePath
@@ -92,6 +98,7 @@ func _ready():
 	tilesShadows = get_node(tiles_shadows_path)
 	player = get_node(player_path)
 	_build_autotile_variants()
+	_make_scattered_tiles()
 
 	rng.seed = world_seed if world_seed != 0 else randi()
 	_generate_world()
@@ -453,6 +460,91 @@ func _is_next_to_building_or_water(cell: Vector2i) -> bool:
 				return true
 	return false
 
+# --- Scattering ---
+
+# How far from the middle a tile may move. Things that block the way stay inside
+# their own tile, so the gaps between them don't close and paths stay valid.
+func _get_scatter_area(source_id: int, tile: Vector2i) -> Rect2i:
+	if source_id == PLANT_SOURCE:
+		return Rect2i(-6, -5, 13, 10)
+	if tile == SMALL_TREE:
+		return Rect2i(-5, -6, 11, 7)
+	if tile == PINE:
+		return Rect2i(-5, -7, 11, 8)
+	if tile in BIG_TREES:
+		return Rect2i(-4, -8, 9, 9)
+	return Rect2i(-1, -4, 3, 5)
+
+# Version 1 and up, spread evenly over the area. The corners come after those.
+func _get_scatter(source_id: int, tile: Vector2i, version: int) -> Vector2i:
+	if version > SCATTER:
+		return CORNERS[version - SCATTER - 1] * TILE / 2
+	var area := _get_scatter_area(source_id, tile)
+	return area.position + Vector2i(
+		int(fposmod((version - 1) * 0.618, 1.0) * area.size.x),
+		int((version - 0.5) / SCATTER * area.size.y))
+
+func _make_scattered_tiles() -> void:
+	for source_id in [OBSTACLE_SOURCE, PLANT_SOURCE]:
+		var source := tilesObjects.tile_set.get_source(source_id) as TileSetAtlasSource
+		for i in source.get_tiles_count():
+			_scatter_tile(source, source.get_tile_id(i), source_id)
+	var shadows := tilesShadows.tile_set.get_source(0) as TileSetAtlasSource
+	for tile in SHADOWS:
+		for version in range(1, SCATTER + 1):
+			var id := _get_shadow_version(tile, version)
+			# The tileset stays loaded when the level restarts
+			if not shadows.has_alternative_tile(SHADOWS[tile], id):
+				shadows.create_alternative_tile(SHADOWS[tile], id)
+				var middle := shadows.get_tile_data(SHADOWS[tile], 0)
+				shadows.get_tile_data(SHADOWS[tile], id).texture_origin = middle.texture_origin - _get_scatter(OBSTACLE_SOURCE, tile, version)
+
+func _scatter_tile(source: TileSetAtlasSource, tile: Vector2i, source_id: int) -> void:
+	var versions := SCATTER + (CORNERS.size() if source_id == PLANT_SOURCE else 0)
+	for version in range(1, versions + 1):
+		if source.has_alternative_tile(tile, version):
+			continue
+		source.create_alternative_tile(tile, version)
+		var middle := source.get_tile_data(tile, 0)
+		var data := source.get_tile_data(tile, version)
+		var move := _get_scatter(source_id, tile, version)
+		data.texture_origin = middle.texture_origin - move
+		data.y_sort_origin = middle.y_sort_origin + move.y
+		for layer in tilesObjects.tile_set.get_physics_layers_count():
+			data.set_collision_polygons_count(layer, middle.get_collision_polygons_count(layer))
+			for i in middle.get_collision_polygons_count(layer):
+				var points := middle.get_collision_polygon_points(layer, i)
+				for j in points.size():
+					points[j] += Vector2(move)
+				data.set_collision_polygon_points(layer, i, points)
+
+# Different kinds of trees share a shadow but not how far they move
+func _get_shadow_version(tile: Vector2i, version: int) -> int:
+	return version + SHADOWS.keys().find(tile) * SCATTER if version > 0 else 0
+
+# Always the same for the same place
+func _pick_version(cell: Vector2i, source_id: int) -> int:
+	var number := hash(wrap_cell(cell))
+	if source_id == PLANT_SOURCE:
+		# The tiles at the edge of the grass only have grass in the corners where
+		# all four tiles are grass, so the plants there go to one of those
+		var corners := []
+		for i in CORNERS.size():
+			if _is_grass_corner(cell, CORNERS[i]):
+				corners.append(SCATTER + 1 + i)
+		if corners.is_empty():
+			# A small round patch of its own
+			return 0
+		if corners.size() < CORNERS.size():
+			return corners[posmod(number, corners.size())]
+	return 1 + posmod(number, SCATTER)
+
+func _is_grass_corner(cell: Vector2i, corner: Vector2i) -> bool:
+	for offset in [Vector2i.ZERO, Vector2i(corner.x, 0), Vector2i(0, corner.y), corner]:
+		if _get_grid_cell(groundGrid, cell.x + offset.x, cell.y + offset.y) != GRASS:
+			return false
+	return true
+
 # --- Painting ---
 
 func _process(_delta):
@@ -490,12 +582,13 @@ func _paint_chunk(chunk: Vector2i) -> void:
 			_paint_cell(groundGrid, tilesGround, coords)
 			_paint_cell(blockingGrid, tilesBlocking, coords)
 			var object = objects.get(wrap_cell(coords))
+			var version := _pick_version(coords, object[0]) if object != null else 0
 			if object != null:
-				tilesObjects.set_cell(coords, object[0], object[1])
+				tilesObjects.set_cell(coords, object[0], object[1], version)
 			else:
 				tilesObjects.erase_cell(coords)
 			if object != null and object[0] == OBSTACLE_SOURCE:
-				tilesShadows.set_cell(coords, 0, SHADOWS[object[1]])
+				tilesShadows.set_cell(coords, 0, SHADOWS[object[1]], _get_shadow_version(object[1], version))
 			else:
 				tilesShadows.erase_cell(coords)
 

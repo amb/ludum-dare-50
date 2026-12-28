@@ -17,6 +17,7 @@ Ludum Dare 50 entry built with Godot 4.7.
 | `weapons/`   | Weapon scenes and scripts         |
 | `mods/`      | Level-up upgrade definitions      |
 | `resources/` | Player stats and enemy difficulty |
+| `shaders/`   | How the overworld's ground, light and trees are drawn |
 | `locale/`    | Localization / translation files  |
 
 Main scene: `global/SceneChanger.tscn`
