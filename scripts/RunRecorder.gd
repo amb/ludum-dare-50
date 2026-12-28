@@ -21,19 +21,57 @@ var enemyKills := {}
 var damageTaken := {}
 var startedAt := ""
 
+# Frames that take longer than this many seconds are saved, to find out what is slow
+const SLOW_FRAME = 0.1
+# Seconds after a saved one before the next can be saved
+const SLOW_FRAME_PAUSE = 5.0
+var slowFrames := []
+var lastFrameAt := 0
+var nextSlowFrameAt := 0
+var lastAction := ""
+var lastActionAt := 0.0
+
 # Before anyone's _ready, the player gets the first weapon there
 func _enter_tree():
 	add_to_group("run_recorder")
+	# Opening a menu can be slow too
+	process_mode = PROCESS_MODE_ALWAYS
 	startedAt = Time.get_datetime_string_from_system(false, true)
 
 func _process(delta):
-	if not ended:
+	if ended:
+		return
+	_check_frame_time()
+	if not get_tree().paused:
 		time += delta
+
+# With the real clock, because Godot limits delta when a frame takes very long
+func _check_frame_time() -> void:
+	var now := Time.get_ticks_usec()
+	var seconds := (now - lastFrameAt) / 1000000.0
+	if lastFrameAt > 0 and seconds > SLOW_FRAME and now >= nextSlowFrameAt:
+		nextSlowFrameAt = now + int(SLOW_FRAME_PAUSE * 1000000)
+		slowFrames.append({
+			# When the frame started
+			time = snappedf(time, 0.01),
+			frame_seconds = snappedf(seconds, 0.001),
+			last_action = lastAction,
+			last_action_at = snappedf(lastActionAt, 0.01),
+			enemies = get_tree().get_nodes_in_group("enemy").filter(
+				func(enemy): return enemy is RigidBody2D and enemy.health > 0.0).size(),
+			projectiles = get_tree().get_node_count_in_group("missile"),
+		})
+	lastFrameAt = now
+
+func _set_last_action(action: String) -> void:
+	lastAction = action
+	lastActionAt = time
 
 # --- Reports from the game ---
 
 func weapon_added(weapon_name: String) -> void:
 	weapons[weapon_name] = {picked_up_at = time, damage = 0.0, hits = 0, kills = 0}
+	_set_last_action("got weapon " + weapon_name)
 
 func enemy_hit(weapon_name: String, damage: float, enemy_name: String, killed: bool) -> void:
 	if ended or not weapons.has(weapon_name):
@@ -44,6 +82,7 @@ func enemy_hit(weapon_name: String, damage: float, enemy_name: String, killed: b
 	if killed:
 		weapon.kills += 1
 		enemyKills[enemy_name] = enemyKills.get(enemy_name, 0) + 1
+		_set_last_action("killed " + enemy_name)
 
 func player_hit(by: String, damage: float) -> void:
 	if ended:
@@ -55,16 +94,20 @@ func player_hit(by: String, damage: float) -> void:
 func level_reached(new_level: int) -> void:
 	if not ended:
 		level = new_level
+		_set_last_action("reached level %d" % level)
 
 func upgrade_chosen(offered: Array, chosen: String) -> void:
 	upgrades.append({
 		time = snappedf(time, 0.1), level = level, offered = offered, chosen = chosen})
+	_set_last_action("chose upgrade " + chosen)
 
 func max_level_raised(upgrade: String, amount: int) -> void:
 	townItems.append({time = snappedf(time, 0.1), upgrade = upgrade, max_levels = amount})
+	_set_last_action("picked up max level for " + upgrade)
 
 func magnet_used(gems: int) -> void:
 	magnets.append({time = snappedf(time, 0.1), gems = gems})
+	_set_last_action("used magnet")
 
 func player_died() -> void:
 	_end("death")
@@ -116,6 +159,7 @@ func _get_report() -> Dictionary:
 		magnets = magnets,
 		enemies_killed = enemyKills,
 		damage_taken = taken,
+		slow_frames = slowFrames,
 	}
 
 func _save() -> void:

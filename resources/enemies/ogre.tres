@@ -8,7 +8,7 @@
 script = ExtResource("1")
 texture = ExtResource("2")
 radius = 7.0
-health = 160.0
+health = 80.0
 mass = 4.0
 speed = 0.5
 agility = 1.2
