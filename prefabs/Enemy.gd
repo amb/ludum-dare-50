@@ -32,8 +32,8 @@ var _tracking_range : int = 5
 var _aggro_range : int = 10
 var _predict_move : float = 1.0
 
-## Set before adding to the world. The default is the one in the flood level.
-@export var type: EnemyType = preload("res://resources/enemies/flood_skeleton.tres")
+## Set before adding to the world
+@export var type: EnemyType = preload("res://resources/enemies/skeleton.tres")
 @export var difficulty_table: EnemyDifficultyTable = preload("res://resources/enemy_difficulty.tres")
 
 var seekTimer
@@ -257,13 +257,8 @@ func _seekTarget():
 				_destroy()
 				
 		EnemyState.TRACKING:
-			# Some tiles don't have full 100% filled collisions, which is why the minus
-			var nextMove
-			if pathFinder.around_obstacles:
-				nextMove = pathFinder.find_way_around(pos)
-				going_around = true
-			else:
-				nextMove = pathFinder.find_move(Vector2(pos.x, pos.y-3.0))
+			var nextMove: Vector2 = pathFinder.find_way_around(pos)
+			going_around = true
 			if nextMove != Vector2.ZERO:
 				movementVector = nextMove * totalForce
 			
@@ -298,7 +293,7 @@ func _seekTarget():
 				
 				diff = intersectTrajectory - global_position
 				var move: Vector2 = diff.normalized()
-				if pathFinder.around_obstacles and not pathFinder.is_way_clear(pos, pos + diff.limit_length(LOOK_AHEAD)):
+				if not pathFinder.is_way_clear(pos, pos + diff.limit_length(LOOK_AHEAD)):
 					var way: Vector2 = pathFinder.find_way_around(pos)
 					if way != Vector2.ZERO:
 						move = way

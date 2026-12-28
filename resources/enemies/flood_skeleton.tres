@@ -1,8 +1,0 @@
-[gd_resource type="Resource" script_class="EnemyType" format=3 uid="uid://cbcv0stllmuww"]
-
-[ext_resource type="Script" uid="uid://c48mf4tyj6voj" path="res://scripts/EnemyType.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://bc1u3y3bc8hus" path="res://assets/skelly.png" id="2"]
-
-[resource]
-script = ExtResource("1")
-texture = ExtResource("2")

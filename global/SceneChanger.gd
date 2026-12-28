@@ -3,7 +3,6 @@ extends Node2D
 @onready var animation_player = $FadeOut/AnimationPlayer
 @onready var fade_out = $FadeOut/Control/FadeOutCircle
 
-# The original flooding island is in res://levels/default.tscn
 var mainScene = preload("res://levels/overworld.tscn")
 var current_root
 	

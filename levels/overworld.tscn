@@ -1,114 +1,481 @@
 [gd_scene format=3 uid="uid://be4uditqnre66"]
 
-[ext_resource type="PackedScene" uid="uid://cywqkriroyu47" path="res://levels/default.tscn" id="1"]
-[ext_resource type="Script" uid="uid://bwp61ffj3pw3t" path="res://scripts/WorldMap.gd" id="2"]
-[ext_resource type="Script" uid="uid://c7ph1o2xgkv3s" path="res://scripts/WorldSpawner.gd" id="3"]
-[ext_resource type="TileSet" uid="uid://dne1to0pihfgp" path="res://assets/map_tileset.tres" id="4"]
-[ext_resource type="Resource" uid="uid://b4rx5pqnvsots" path="res://resources/enemies/overworld_spawns.tres" id="6"]
-[ext_resource type="Script" uid="uid://bj23msvxol7gu" path="res://scripts/FloatingText.gd" id="7"]
-[ext_resource type="Script" uid="uid://csv3lbtt0n1pd" path="res://scripts/Minimap.gd" id="8"]
-[ext_resource type="Script" uid="uid://bg2snbooduq1m" path="res://scripts/Shadows.gd" id="9"]
-[ext_resource type="TileSet" uid="uid://bvta8wip11o2e" path="res://assets/shadow_tileset.tres" id="10"]
-[ext_resource type="Script" uid="uid://rpxlhe4w55is" path="res://scripts/RunRecorder.gd" id="11"]
-[ext_resource type="Script" uid="uid://dyeibp5ajmisd" path="res://scripts/TownItems.gd" id="12"]
-[ext_resource type="Script" path="res://scripts/WorldVisuals.gd" id="13"]
-[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="15"]
-[ext_resource type="PackedScene" path="res://lights/hero.tscn" id="16"]
-[ext_resource type="Shader" path="res://shaders/nature.gdshader" id="17"]
-[ext_resource type="Shader" path="res://shaders/walls.gdshader" id="18"]
-
-[sub_resource type="ShaderMaterial" id="nature"]
-shader = ExtResource("17")
-
-[sub_resource type="ShaderMaterial" id="walls"]
-shader = ExtResource("18")
-
-[sub_resource type="ShaderMaterial" id="ground"]
-shader = ExtResource("15")
+[ext_resource type="Script" uid="uid://dc5cxm1nhhnkq" path="res://scripts/Root.gd" id="1_gxolo"]
+[ext_resource type="Script" uid="uid://b3poh35toixdi" path="res://scripts/ModManager.gd" id="2_6gx7i"]
+[ext_resource type="Script" uid="uid://bwp61ffj3pw3t" path="res://scripts/WorldMap.gd" id="3_v6dcq"]
+[ext_resource type="TileSet" uid="uid://dne1to0pihfgp" path="res://assets/map_tileset.tres" id="4_gc42j"]
+[ext_resource type="Texture2D" uid="uid://rhgtp3414i4h" path="res://assets/water_tile.png" id="5_a0qid"]
+[ext_resource type="Shader" path="res://shaders/walls.gdshader" id="6_s3uwu"]
+[ext_resource type="Script" uid="uid://c7ph1o2xgkv3s" path="res://scripts/WorldSpawner.gd" id="7_sr4nn"]
+[ext_resource type="Resource" uid="uid://b4rx5pqnvsots" path="res://resources/enemies/overworld_spawns.tres" id="8_bclx8"]
+[ext_resource type="PackedScene" path="res://prefabs/Enemy.tscn" id="9_k2qj7"]
+[ext_resource type="Script" uid="uid://bamabji2wgb05" path="res://scripts/Player.gd" id="10_3l0u8"]
+[ext_resource type="Script" uid="uid://ciliikueteid4" path="res://scripts/WeaponDrops.gd" id="11_8qh5h"]
+[ext_resource type="Script" uid="uid://chqmvu3bmfq0a" path="res://scripts/PathFinder.gd" id="12_06s80"]
+[ext_resource type="Texture2D" uid="uid://b3rbgj7gvr1t1" path="res://assets/floor_shadow.png" id="13_jl78k"]
+[ext_resource type="Texture2D" uid="uid://mae5pgvv57fd" path="res://assets/hero.png" id="14_uhy31"]
+[ext_resource type="AudioStream" uid="uid://c4hpio673msxt" path="res://audio/hit.sfxr" id="15_fwo0l"]
+[ext_resource type="AudioStream" uid="uid://d3t5o0wloqwlb" path="res://audio/die.sfxr" id="16_phy8x"]
+[ext_resource type="Texture2D" uid="uid://beluups4vh0hh" path="res://assets/hp_bar_under.png" id="17_v55mt"]
+[ext_resource type="Texture2D" uid="uid://n3kn6nwkqtnx" path="res://assets/hp_bar_over.png" id="18_wjfau"]
+[ext_resource type="PackedScene" path="res://lights/hero.tscn" id="19_4t5mg"]
+[ext_resource type="Shader" path="res://shaders/nature.gdshader" id="22_cmkje"]
+[ext_resource type="Theme" uid="uid://p5rinmro568v" path="res://theme_gui.tres" id="23_jtoyk"]
+[ext_resource type="Script" uid="uid://bdysjmepdyooa" path="res://scripts/LevelPopup.gd" id="24_o7qjs"]
+[ext_resource type="Script" uid="uid://q7srquofkus7" path="res://scripts/PixelLabel.gd" id="25_1iups"]
+[ext_resource type="Script" uid="uid://dxau6d32krtwm" path="res://scripts/UpgradeIcons.gd" id="26_spofu"]
+[ext_resource type="Script" uid="uid://c11g6qp6gmqlh" path="res://scripts/WeaponsBar.gd" id="27_5n3ap"]
+[ext_resource type="Texture2D" uid="uid://bqcm7k3kba46a" path="res://assets/frame16.png" id="28_t88nk"]
+[ext_resource type="Script" uid="uid://csv3lbtt0n1pd" path="res://scripts/Minimap.gd" id="29_j8jfi"]
+[ext_resource type="Script" uid="uid://bj23msvxol7gu" path="res://scripts/FloatingText.gd" id="30_nucqt"]
+[ext_resource type="TileSet" uid="uid://bvta8wip11o2e" path="res://assets/shadow_tileset.tres" id="31_7o14l"]
+[ext_resource type="Script" uid="uid://bg2snbooduq1m" path="res://scripts/Shadows.gd" id="32_cwe3c"]
+[ext_resource type="Script" uid="uid://rpxlhe4w55is" path="res://scripts/RunRecorder.gd" id="33_vrhcx"]
+[ext_resource type="Script" uid="uid://dyeibp5ajmisd" path="res://scripts/TownItems.gd" id="34_jp74d"]
+[ext_resource type="Script" uid="uid://bb1e8hpucrvi5" path="res://scripts/WorldVisuals.gd" id="35_2o4ln"]
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="36_pkwdp"]
 
 [sub_resource type="CanvasItemMaterial" id="unshaded"]
 light_mode = 1
 
+[sub_resource type="Shader" id="87"]
+code = "shader_type canvas_item;
+// The overworld recolors the ground and lights it after that
+render_mode unshaded;
+#include \"res://shaders/color.gdshaderinc\"
+uniform sampler2D tex_water : source_color;
+uniform vec3 WaterPosition;
+
+
+void fragment() {
+// Texture:4
+	vec4 tex_tiles_read = texture(TEXTURE, UV);
+	vec3 tiles_rgb = tex_tiles_read.rgb;
+	float tiles_a = tex_tiles_read.a;
+
+// Compare:5
+	vec3 scol_min = vec3(0.30000, 0.40000, 0.80000);
+	bool n_out5p0;
+	{
+		bvec3 _bv = greaterThan(to_srgb(tiles_rgb), scol_min);
+		n_out5p0 = all(_bv);
+	}
+
+// Compare:6
+	vec3 scol_max = vec3(0.40000, 0.50000, 0.90000);
+	bool n_out6p0;
+	{
+		bvec3 _bv = lessThan(to_srgb(tiles_rgb), scol_max);
+		n_out6p0 = all(_bv);
+	}
+
+// ScalarOp:7
+	float n_out7p0 = (n_out5p0 ? 1.0 : 0.0) * (n_out6p0 ? 1.0 : 0.0);
+
+// Input:10
+	vec3 n_out10p0 = vec3(UV, 0.0);
+
+// VectorUniform:15
+	vec3 n_out15p0 = WaterPosition;
+
+// VectorOp:14
+	vec3 n_out14p0 = n_out10p0 + n_out15p0;
+
+// VectorOp:11
+	vec3 n_in11p1 = vec3(16.00000, 16.00000, 0.00000);
+	vec3 n_out13p0 = fract(n_out14p0 * n_in11p1);
+
+// Texture:9
+	vec4 tex_water_read = texture(tex_water, n_out13p0.xy);
+	vec3 n_out9p0 = tex_water_read.rgb;
+	float n_out9p1 = tex_water_read.a;
+
+// VectorSwitch:8
+	vec3 n_out8p0;
+	if(n_out7p0 > 0.0 ? true : false)
+	{
+		n_out8p0 = n_out9p0;
+	}
+	else
+	{
+		n_out8p0 = tiles_rgb;
+	}
+
+// Output:0
+	COLOR.rgb = n_out8p0;
+	COLOR.a = tiles_a;
+
+}
+
+"
+
+[sub_resource type="ShaderMaterial" id="86"]
+shader = SubResource("87")
+shader_parameter/tex_water = ExtResource("5_a0qid")
+shader_parameter/WaterPosition = Vector3(0, 0, 0)
+
+[sub_resource type="Animation" id="88"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:material:shader_parameter/WaterPosition")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="89"]
+resource_name = "water_flow"
+length = 4.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:material:shader_parameter/WaterPosition")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2, 4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.063, 0.015, 0), Vector3(0.125, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_12hh7"]
+_data = {
+&"RESET": SubResource("88"),
+&"water_flow": SubResource("89")
+}
+
+[sub_resource type="ShaderMaterial" id="walls"]
+shader = ExtResource("6_s3uwu")
+shader_parameter/softness = null
+
+[sub_resource type="CircleShape2D" id="5"]
+radius = 5.0
+
+[sub_resource type="ShaderMaterial" id="nature"]
+shader = ExtResource("22_cmkje")
+shader_parameter/wind = null
+shader_parameter/softness = null
+
+[sub_resource type="CircleShape2D" id="80"]
+radius = 24.0
+
+[sub_resource type="StyleBoxFlat" id="exp_bar_back"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="exp_bar_fill"]
+bg_color = Color(0.35686275, 0.43137255, 0.88235295, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("36_pkwdp")
+shader_parameter/zoom = null
+shader_parameter/softness = null
+
 [sub_resource type="CanvasItemMaterial" id="multiply"]
 blend_mode = 3
 light_mode = 1
-
-[sub_resource type="FastNoiseLite" id="cloud_noise"]
-frequency = 0.006
-fractal_octaves = 3
 
 [sub_resource type="Gradient" id="cloud_colors"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.56)
 colors = PackedColorArray(1, 1, 1, 1, 0.7, 0.74, 0.88, 1)
 
+[sub_resource type="FastNoiseLite" id="cloud_noise"]
+frequency = 0.006
+fractal_octaves = 3
+
 [sub_resource type="NoiseTexture2D" id="clouds"]
-seamless = true
-color_ramp = SubResource("cloud_colors")
 noise = SubResource("cloud_noise")
+color_ramp = SubResource("cloud_colors")
+seamless = true
 
-[node name="Root" unique_id=96823085 instance=ExtResource("1")]
+[node name="Root" type="Node2D" unique_id=96823085]
+script = ExtResource("1_gxolo")
+time_label_path = NodePath("CanvasLayer/Control/ExpBar/Time")
+player_path = NodePath("Node2D/Player")
 
-[node name="MapGenerator" parent="." index="1" unique_id=1993403173]
-script = ExtResource("2")
+[node name="ModManager" type="Node2D" parent="." unique_id=93720600]
+script = ExtResource("2_6gx7i")
+
+[node name="MapGenerator" type="Node2D" parent="." unique_id=1993403173]
+script = ExtResource("3_v6dcq")
 tiles_objects_path = NodePath("../Node2D/Tiles Objects")
 tiles_shadows_path = NodePath("../ShadowGroup/Tiles Shadows")
 player_path = NodePath("../Node2D/Player")
-world_seed = 0
-town_count = 7
-town_radius = 14
-extra_roads = 4
-water_amount = 0.14
-grass_amount = 0.6
-forest_amount = 0.3
+tiles_base_path = NodePath("../Tiles Base")
+tiles_ground_path = NodePath("../Tiles Ground")
+tiles_blocking_path = NodePath("../Node2D/Tiles Blocking")
+map_tileset = ExtResource("4_gc42j")
 
-[node name="Tiles Base" parent="." index="2" unique_id=1594132062]
+[node name="Tiles Base" type="TileMapLayer" parent="." unique_id=1594132062 groups=["world"]]
+z_index = -100
 material = SubResource("unshaded")
+tile_set = ExtResource("4_gc42j")
 
-[node name="Tiles Blocking" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="0" unique_id=652449326]
+[node name="Tiles Ground" type="TileMapLayer" parent="." unique_id=1092278468 groups=["world"]]
+z_index = -100
+material = SubResource("86")
+tile_set = ExtResource("4_gc42j")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Tiles Ground" unique_id=807929148]
+libraries/ = SubResource("AnimationLibrary_12hh7")
+autoplay = &"water_flow"
+
+[node name="Node2D" type="Node2D" parent="." unique_id=2061790837]
+y_sort_enabled = true
+
+[node name="Tiles Blocking" type="TileMapLayer" parent="Node2D" unique_id=652449326 groups=["world"]]
 z_index = -1
 material = SubResource("walls")
+tile_set = ExtResource("4_gc42j")
 rendering_quadrant_size = 4
 
-[node name="SimpleSpawner" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="1" unique_id=1975711905]
-script = ExtResource("3")
-spawn_table = ExtResource("6")
-start_interval = 2.0
-shortest_interval = 0.25
-max_enemies = 40
-more_enemies_per_minute = 40
-health_growth = 0.44
+[node name="SimpleSpawner" type="Node2D" parent="Node2D" unique_id=1975711905]
+script = ExtResource("7_sr4nn")
+spawn_table = ExtResource("8_bclx8")
+spawnItem = ExtResource("9_k2qj7")
+isRunning = true
+tracking_path = NodePath("../Player")
+map_source_path = NodePath("../../MapGenerator")
 
-[node name="Player" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="2" unique_id=625193948]
+[node name="Player" type="CharacterBody2D" parent="Node2D" unique_id=625193948]
+collision_mask = 241
+script = ExtResource("10_3l0u8")
+path_finder_path = NodePath("PathFinder")
+mod_manager_path = NodePath("../../ModManager")
+level_label_path = NodePath("../../CanvasLayer/Control/ExpBar/Level")
+upgrade_icons_path = NodePath("../../CanvasLayer/Control/UpgradeIcons")
+level_up_panel_path = NodePath("../../CanvasLayer/Control/CenterContainer/LevelUpBox")
+hp_bar_path = NodePath("PlayerHPbar")
+exp_bar_path = NodePath("../../CanvasLayer/Control/ExpBar")
+map_source_path = NodePath("../../MapGenerator")
+weapons_bar_path = NodePath("../../CanvasLayer/Control/WeaponsBar")
 starting_weapon = "firebolt"
 
-[node name="Light" parent="Node2D/Player" instance=ExtResource("16")]
-
-[node name="WeaponDrops" parent="Node2D/Player" index="0" unique_id=1628278292]
+[node name="WeaponDrops" type="Node" parent="Node2D/Player" unique_id=1628278292]
+script = ExtResource("11_8qh5h")
 magnet_interval = 120.0
 
-[node name="PathFinder" parent="Node2D/Player" index="1" unique_id=244427804]
+[node name="PathFinder" type="Node2D" parent="Node2D/Player" unique_id=244427804]
+script = ExtResource("12_06s80")
+djkSide = 17
 djkTilesPaths = [NodePath("../../../Tiles Ground"), NodePath("../../Tiles Blocking"), NodePath("../../Tiles Objects")]
-around_obstacles = true
 
-[node name="Tiles Objects" type="TileMapLayer" parent="Node2D" parent_id_path=PackedInt32Array(2061790837) index="3" unique_id=594567823]
-material = SubResource("nature")
+[node name="CameraLock" type="RemoteTransform2D" parent="Node2D/Player" unique_id=2001360839]
+remote_path = NodePath("../../../Camera2D")
+
+[node name="GemPickup" type="RemoteTransform2D" parent="Node2D/Player" unique_id=1882902583]
+remote_path = NodePath("../../../PlayerGemPickup")
+
+[node name="Shadow" type="Sprite2D" parent="Node2D/Player" unique_id=810462511]
+modulate = Color(1, 1, 1, 0.64)
+texture = ExtResource("13_jl78k")
+vframes = 2
+frame = 1
+
+[node name="Hero" type="Sprite2D" parent="Node2D/Player" unique_id=963152663]
+position = Vector2(0, -7)
+texture = ExtResource("14_uhy31")
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Player" unique_id=651912168]
+shape = SubResource("5")
+
+[node name="DamageAS" type="AudioStreamPlayer2D" parent="Node2D/Player" unique_id=575471212]
+stream = ExtResource("15_fwo0l")
+
+[node name="DieAS" type="AudioStreamPlayer2D" parent="Node2D/Player" unique_id=617506544]
+stream = ExtResource("16_phy8x")
+
+[node name="PlayerHPbar" type="TextureProgressBar" parent="Node2D/Player" unique_id=2075165067]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8.0
+offset_top = -24.0
+offset_right = 8.0
+offset_bottom = -20.0
+value = 50.0
+texture_under = ExtResource("17_v55mt")
+texture_progress = ExtResource("18_wjfau")
+
+[node name="Light" parent="Node2D/Player" unique_id=1112879002 instance=ExtResource("19_4t5mg")]
+
+[node name="Tiles Objects" type="TileMapLayer" parent="Node2D" unique_id=594567823]
 y_sort_enabled = true
-tile_set = ExtResource("4")
+material = SubResource("nature")
+tile_set = ExtResource("4_gc42j")
 
-[node name="WeaponsBar" parent="CanvasLayer/Control" parent_id_path=PackedInt32Array(1040986570) index="4" unique_id=306029110]
-anchor_left = 1.0
+[node name="PlayerGemPickup" type="Area2D" parent="." unique_id=1444243215 groups=["player"]]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerGemPickup" unique_id=1906786671]
+shape = SubResource("80")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1667679299]
+zoom = Vector2(2, 2)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=791444933]
+process_mode = 3
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=1040986570]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("23_jtoyk")
+
+[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/Control" unique_id=118047908]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="LevelUpBox" type="PanelContainer" parent="CanvasLayer/Control/CenterContainer" unique_id=453949592]
+visible = false
+layout_mode = 2
+script = ExtResource("24_o7qjs")
+mod_manager_path = NodePath("../../../../ModManager")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Control/CenterContainer/LevelUpBox" unique_id=360235636]
+layout_mode = 2
+
+[node name="ExpBar" type="ProgressBar" parent="CanvasLayer/Control" unique_id=1209966866]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 20.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("exp_bar_back")
+theme_override_styles/fill = SubResource("exp_bar_fill")
+step = 0.0
+show_percentage = false
+
+[node name="Level" type="Control" parent="CanvasLayer/Control/ExpBar" unique_id=242611220]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("25_1iups")
+
+[node name="Time" type="Control" parent="CanvasLayer/Control/ExpBar" unique_id=1021039632]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("25_1iups")
+text = "Time: 00:00"
+align_right = true
+
+[node name="UpgradeIcons" type="HBoxContainer" parent="CanvasLayer/Control" unique_id=1376507004]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 28.0
+offset_right = 8.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("26_spofu")
+
+[node name="WeaponsBar" type="PanelContainer" parent="CanvasLayer/Control" unique_id=306029110]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = -192.0
 offset_top = -52.0
 offset_right = -104.0
 offset_bottom = -34.0
+scale = Vector2(2, 2)
+size_flags_vertical = 4
+script = ExtResource("27_5n3ap")
 
-[node name="HBoxContainer" parent="CanvasLayer/Control/WeaponsBar" index="0" unique_id=550706268]
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/Control/WeaponsBar" unique_id=550706268]
+layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 2
 alignment = 2
 
-[node name="Minimap" type="Control" parent="CanvasLayer/Control" parent_id_path=PackedInt32Array(1040986570) index="5" unique_id=1329630012]
+[node name="WeaponSlot1frame" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer" unique_id=1256370838]
+layout_mode = 2
+texture = ExtResource("28_t88nk")
+stretch_mode = 2
+
+[node name="WeaponSlot1icon" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer/WeaponSlot1frame" unique_id=2075731517]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 17.0
+offset_bottom = 17.0
+stretch_mode = 3
+
+[node name="WeaponSlot2frame" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer" unique_id=1704643089]
+layout_mode = 2
+texture = ExtResource("28_t88nk")
+stretch_mode = 2
+
+[node name="WeaponSlot2icon" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer/WeaponSlot2frame" unique_id=476912643]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 17.0
+offset_bottom = 17.0
+stretch_mode = 3
+
+[node name="TextureRect3frame" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer" unique_id=462909286]
+layout_mode = 2
+texture = ExtResource("28_t88nk")
+stretch_mode = 2
+
+[node name="WeaponSlot3icon" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer/TextureRect3frame" unique_id=1501819652]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 17.0
+offset_bottom = 17.0
+stretch_mode = 3
+
+[node name="TextureRect4frame" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer" unique_id=745281940]
+layout_mode = 2
+texture = ExtResource("28_t88nk")
+stretch_mode = 2
+
+[node name="WeaponSlot4icon" type="TextureRect" parent="CanvasLayer/Control/WeaponsBar/HBoxContainer/TextureRect4frame" unique_id=1151040230]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 17.0
+offset_bottom = 17.0
+stretch_mode = 3
+
+[node name="Minimap" type="Control" parent="CanvasLayer/Control" unique_id=1329630012]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -119,63 +486,63 @@ offset_right = -10.0
 offset_bottom = 190.0
 grow_horizontal = 0
 mouse_filter = 2
-script = ExtResource("8")
+script = ExtResource("29_j8jfi")
 map_source_path = NodePath("../../../MapGenerator")
 player_path = NodePath("../../../Node2D/Player")
 
-[node name="FloatingText" type="Node2D" parent="." index="8" unique_id=1977193263]
+[node name="FloatingText" type="Node2D" parent="." unique_id=1977193263]
 z_index = 100
 material = SubResource("unshaded")
-script = ExtResource("7")
+script = ExtResource("30_nucqt")
 
-[node name="ShadowGroup" type="CanvasGroup" parent="." index="9" unique_id=649008319]
+[node name="ShadowGroup" type="CanvasGroup" parent="." unique_id=649008319]
 self_modulate = Color(1, 1, 1, 0.61)
 z_index = -50
 
-[node name="Tiles Shadows" type="TileMapLayer" parent="ShadowGroup" index="0" unique_id=1854841325]
-tile_set = ExtResource("10")
+[node name="Tiles Shadows" type="TileMapLayer" parent="ShadowGroup" unique_id=1854841325]
+tile_set = ExtResource("31_7o14l")
 collision_enabled = false
 navigation_enabled = false
 
-[node name="Shadows" type="Node2D" parent="ShadowGroup" index="1" unique_id=292048838]
-script = ExtResource("9")
+[node name="Shadows" type="Node2D" parent="ShadowGroup" unique_id=292048838]
+script = ExtResource("32_cwe3c")
 entities_path = NodePath("../../Node2D")
 
-[node name="RunRecorder" type="Node" parent="." index="10" unique_id=1548943655]
-script = ExtResource("11")
+[node name="RunRecorder" type="Node" parent="." unique_id=1548943655]
+script = ExtResource("33_vrhcx")
 
-[node name="TownItems" type="Node" parent="." index="11" unique_id=341882741]
-script = ExtResource("12")
+[node name="TownItems" type="Node" parent="." unique_id=341882741]
+script = ExtResource("34_jp74d")
 map_source_path = NodePath("../MapGenerator")
 mod_manager_path = NodePath("../ModManager")
 entities_path = NodePath("../Node2D")
 
-[node name="WorldVisuals" type="Node2D" parent="."]
-script = ExtResource("13")
+[node name="WorldVisuals" type="Node2D" parent="." unique_id=1705347656]
+script = ExtResource("35_2o4ln")
 map_source_path = NodePath("../MapGenerator")
 player_path = NodePath("../Node2D/Player")
 camera_path = NodePath("../Camera2D")
 tiles_objects_path = NodePath("../Node2D/Tiles Objects")
 
-[node name="GroundCopy" type="BackBufferCopy" parent="WorldVisuals"]
+[node name="GroundCopy" type="BackBufferCopy" parent="WorldVisuals" unique_id=319594128]
 z_index = -99
 copy_mode = 2
 
-[node name="Ground" type="ColorRect" parent="WorldVisuals"]
+[node name="Ground" type="ColorRect" parent="WorldVisuals" unique_id=1736235365]
 z_index = -99
 material = SubResource("ground")
 mouse_filter = 2
 
-[node name="Darkness" type="CanvasModulate" parent="WorldVisuals"]
+[node name="Darkness" type="CanvasModulate" parent="WorldVisuals" unique_id=455664293]
 
-[node name="RoomLights" type="Node2D" parent="WorldVisuals"]
+[node name="RoomLights" type="Node2D" parent="WorldVisuals" unique_id=1019648287]
 
-[node name="Clouds" type="Parallax2D" parent="WorldVisuals"]
+[node name="Clouds" type="Parallax2D" parent="WorldVisuals" unique_id=1847558917]
 z_index = 99
 repeat_size = Vector2(512, 512)
 autoscroll = Vector2(-14, -6)
 repeat_times = 5
 
-[node name="Shadows" type="Sprite2D" parent="WorldVisuals/Clouds"]
+[node name="Shadows" type="Sprite2D" parent="WorldVisuals/Clouds" unique_id=1229393093]
 material = SubResource("multiply")
 texture = SubResource("clouds")

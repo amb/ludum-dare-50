@@ -1,4 +1,4 @@
-extends "res://scripts/MapGenerator.gd"
+extends Node2D
 # A world of terrain, forests, roads and towns that wraps around at the edges.
 #
 # The map data is generated once and repeats forever in every direction. Tiles,
@@ -56,8 +56,35 @@ const SCATTER = 16
 # Plants have one more version for each of these: half a tile towards that corner
 const CORNERS = [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
 
+# Atlas coordinates for tiles that are not autotiled, and the fallback (the
+# Godot 3 "icon" tile) for autotiles with no variant for a given neighbourhood.
+const DEFAULT_ATLAS_COORDS = {
+	0: Vector2i(4, 3),   # water
+	1: Vector2i(0, 0),   # dirt/base
+	2: Vector2i(12, 4),  # grass/vegetation
+	4: Vector2i(8, 8),   # room floor
+	5: Vector2i(1, 12),  # wall
+}
+
+# Peering bits, using the same values as Godot 3 autotile bitmasks.
+const PEERING_BITS = {
+	TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER: 1,
+	TileSet.CELL_NEIGHBOR_TOP_SIDE: 2,
+	TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER: 4,
+	TileSet.CELL_NEIGHBOR_LEFT_SIDE: 8,
+	TileSet.CELL_NEIGHBOR_RIGHT_SIDE: 32,
+	TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER: 64,
+	TileSet.CELL_NEIGHBOR_BOTTOM_SIDE: 128,
+	TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER: 256,
+}
+const CORNER_BITS = 1 | 4 | 64 | 256
+
+@export var tiles_base_path: NodePath
+@export var tiles_ground_path: NodePath
+@export var tiles_blocking_path: NodePath
 @export var tiles_objects_path: NodePath
 @export var tiles_shadows_path: NodePath
+@export var map_tileset: TileSet
 @export var player_path: NodePath
 ## 0 makes a different world every time
 @export var world_seed := 0
@@ -69,10 +96,19 @@ const CORNERS = [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1,
 @export_range(0.0, 1.0) var grass_amount := 0.6
 @export_range(0.0, 1.0) var forest_amount := 0.3
 
+var tilesBase: TileMapLayer
+var tilesGround: TileMapLayer
+var tilesBlocking: TileMapLayer
 var tilesObjects: TileMapLayer
 var tilesShadows: TileMapLayer
 var player: Node2D
 var rng := RandomNumberGenerator.new()
+var mapUpdateTick: Timer
+
+# Grids of [x][y], with NOTHING or one of the tiles above
+var baseGrid: Array = []
+var groundGrid: Array = []
+var blockingGrid: Array = []
 
 # Town centers. The player starts in the first one, at 0, 0.
 var towns: Array[Vector2i] = []
@@ -83,14 +119,17 @@ var objects := {}
 # Vector2i -> true, cells where nothing may grow
 var roads := {}
 
+# Autotile source id -> {neighbour bitmask -> atlas coords}
+var autotileVariants: Dictionary = {}
+# Autotile source ids that only match corners (Godot 3 "2x2" mode)
+var cornerOnlySources: Dictionary = {}
+
 # Chunk -> true. Chunk coordinates go on forever, they don't wrap.
 var paintedChunks := {}
 var chunkQueue: Array[Vector2i] = []
 var playerChunk := Vector2i(1 << 20, 0)
 
 func _ready():
-	mapSize = WORLD_SIZE
-	mapHalfSize = WORLD_SIZE / 2
 	tilesBase = get_node(tiles_base_path)
 	tilesGround = get_node(tiles_ground_path)
 	tilesBlocking = get_node(tiles_blocking_path)
@@ -126,6 +165,14 @@ func wrapped_delta(from: Vector2i, to: Vector2i) -> Vector2i:
 func global_to_cell(pos: Vector2) -> Vector2i:
 	return Vector2i((pos / TILE).floor())
 
+func _make_grid(value: int) -> Array:
+	var grid := []
+	for x in range(WORLD_SIZE):
+		grid.append([])
+		for y in range(WORLD_SIZE):
+			grid[x].append(value)
+	return grid
+
 func _get_grid_cell(grid: Array, x, y) -> int:
 	return grid[posmod(x, WORLD_SIZE)][posmod(y, WORLD_SIZE)]
 
@@ -159,11 +206,6 @@ func is_open_cell(cell: Vector2i) -> bool:
 	return _get_grid_cell(groundGrid, cell.x, cell.y) not in [WATER, FLOOR]
 
 # --- World generation ---
-
-func create_new_map(_min_range, _max_range, _iterations) -> void:
-	_generate_world()
-	for chunk in paintedChunks.keys():
-		_paint_chunk(chunk)
 
 func _generate_world() -> void:
 	baseGrid = _make_grid(DIRT)
@@ -609,3 +651,56 @@ func _erase_chunk(chunk: Vector2i) -> void:
 		for y in range(start.y, start.y + CHUNK):
 			for layer in [tilesBase, tilesGround, tilesBlocking, tilesObjects, tilesShadows]:
 				layer.erase_cell(Vector2i(x, y))
+
+# --- Tiles that depend on their neighbors ---
+
+func _build_autotile_variants() -> void:
+	autotileVariants.clear()
+	cornerOnlySources.clear()
+	for i in range(map_tileset.get_source_count()):
+		var source_id := map_tileset.get_source_id(i)
+		var source := map_tileset.get_source(source_id) as TileSetAtlasSource
+		var variants := {}
+		for t in range(source.get_tiles_count()):
+			var coords := source.get_tile_id(t)
+			var data := source.get_tile_data(coords, 0)
+			if data.terrain_set < 0 or data.terrain < 0:
+				continue
+			if map_tileset.get_terrain_set_mode(data.terrain_set) == TileSet.TERRAIN_MODE_MATCH_CORNERS:
+				cornerOnlySources[source_id] = true
+			var mask := 0
+			for neighbour in PEERING_BITS:
+				if data.is_valid_terrain_peering_bit(neighbour) and data.get_terrain_peering_bit(neighbour) == data.terrain:
+					mask |= PEERING_BITS[neighbour]
+			variants[mask] = coords
+		if not variants.is_empty():
+			autotileVariants[source_id] = variants
+
+# Same rules as Godot 3 autotiling: neighbours match when they have the same
+# tile id, and a corner only counts when both sides next to it match too.
+# Unlike set_cells_terrain_connect() this never changes any other cell.
+func _get_autotile_mask(grid: Array, x: int, y: int, tile_id: int) -> int:
+	var top := _get_grid_cell(grid, x, y - 1) == tile_id
+	var bottom := _get_grid_cell(grid, x, y + 1) == tile_id
+	var left := _get_grid_cell(grid, x - 1, y) == tile_id
+	var right := _get_grid_cell(grid, x + 1, y) == tile_id
+	var mask := 0
+	if top:
+		mask |= 2
+	if left:
+		mask |= 8
+	if right:
+		mask |= 32
+	if bottom:
+		mask |= 128
+	if top and left and _get_grid_cell(grid, x - 1, y - 1) == tile_id:
+		mask |= 1
+	if top and right and _get_grid_cell(grid, x + 1, y - 1) == tile_id:
+		mask |= 4
+	if bottom and left and _get_grid_cell(grid, x - 1, y + 1) == tile_id:
+		mask |= 64
+	if bottom and right and _get_grid_cell(grid, x + 1, y + 1) == tile_id:
+		mask |= 256
+	if cornerOnlySources.has(tile_id):
+		mask &= CORNER_BITS
+	return mask

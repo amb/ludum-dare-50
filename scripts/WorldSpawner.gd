@@ -1,6 +1,10 @@
-extends "res://scripts/SimpleSpawner.gd"
+extends Node2D
 # Spawns enemies just outside the view, and removes the ones left far behind.
 
+@export var spawnItem: PackedScene
+@export var isRunning: bool
+@export var tracking_path: NodePath
+@export var map_source_path: NodePath
 ## Which enemies show up, how often and from when
 @export var spawn_table: EnemySpawnTable
 ## Seconds between enemies at the start. Halves every two minutes.
@@ -16,6 +20,22 @@ extends "res://scripts/SimpleSpawner.gd"
 const VIEW = Vector2i(18, 12)
 const FARTHEST = Vector2i(23, 17)
 const REMOVE_DISTANCE = 30 * 16.0
+
+var startTime
+var timer: Timer
+var tracking: Node2D
+var mapSource: Node
+
+func _ready():
+	timer = Timer.new()
+	timer.autostart = true
+	timer.wait_time = 1.0
+	add_child(timer)
+	timer.connect("timeout", Callable(self, "_timeout"))
+
+	tracking = get_node(tracking_path) as Node2D
+	mapSource = get_node(map_source_path)
+	startTime = Time.get_ticks_msec()
 
 func _timeout():
 	if not isRunning or not is_instance_valid(tracking):

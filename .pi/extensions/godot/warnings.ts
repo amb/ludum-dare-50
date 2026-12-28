@@ -106,7 +106,7 @@ export async function godotWarnings(options: {
   const godot = resolveGodotBinary()
   const duration = options.duration ?? 15
 
-  const scene = options.scene ?? resolve(projectDir, "levels/default.tscn")
+  const scene = options.scene ?? resolve(projectDir, "levels/overworld.tscn")
 
   const args = [
     "--path", projectDir,

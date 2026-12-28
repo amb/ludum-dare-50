@@ -38,8 +38,6 @@ var expBar: ProgressBar
 var levelling := false
 signal death
 
-#var mainScene = load("res://default.tscn")
-
 func get_input():
 	movementVector = Vector2.ZERO
 	

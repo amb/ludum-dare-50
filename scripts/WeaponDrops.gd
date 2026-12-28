@@ -46,7 +46,7 @@ func roll(player: Node, position: Vector2) -> Node2D:
 	killsWithoutDrop = 0
 	var pickup := PICKUP.instantiate()
 	var weapon_name: String = available.pick_random()
-	pickup.setup(weapon_name, player.mapSource)
+	pickup.setup(weapon_name)
 	onGround[weapon_name] = pickup
 	return pickup
 

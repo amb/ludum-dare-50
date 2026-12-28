@@ -1,7 +1,7 @@
 class_name EnemyType
 extends Resource
-# What makes one kind of enemy different from another. The default
-# values are the skeleton of the flood level, which the difficulty table is made for.
+# What makes one kind of enemy different from another. The
+# difficulty table is made for the default values.
 
 @export_group("Looks")
 ## Drawn facing right, with the feet on the bottom row

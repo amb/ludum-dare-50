@@ -4,7 +4,6 @@ extends Node2D
 var drawTimer
 
 var djkPath : Array
-var djkDirection : PackedVector2Array
 
 @export var djkSide: int
 
@@ -14,10 +13,6 @@ var tileWidthf : float
 
 @export var djkTilesPaths = [] # (Array, NodePath)
 var djkTiles
-@export var debugDraw: bool
-## Enemies that see the player also go around blocked tiles, like trees and
-## rocks, instead of running straight at the player
-@export var around_obstacles := false
 var target
 #export(NodePath) var target
 #export(int) var collisionLayer
@@ -33,9 +28,6 @@ var gridOrigin : Vector2i
 
 var blocker_tiles
 var blockingCells: Array[bool]
-
-var debugMoves
-var debugOrigins
 
 # NOTE: If target speed over more than 1 cell per 0.1 seconds
 #       may cause issues by pathfinding going back to history locations
@@ -63,11 +55,9 @@ func _ready():
 
 	# Init necessary arrays
 	djkPath = Array()
-	djkDirection = PackedVector2Array()
 	blockingCells = []
 	for i in range(djkWidth*djkWidth):
 		djkPath.append(0)
-		djkDirection.append(Vector2.ZERO)
 		blockingCells.append(false)
 		
 	# Get all tile sources with collision shapes, use those to block path
@@ -78,9 +68,6 @@ func _ready():
 		if _source_has_collision(tset, tset.get_source(source_id)):
 			blocker_tiles[source_id] = true
 			
-	debugMoves = []
-	debugOrigins = []
-
 	if false:
 		# Builder thread start
 		builder_thread = Thread.new()
@@ -185,56 +172,10 @@ func find_way_around(loc: Vector2) -> Vector2:
 		goal = center
 	return loc.direction_to(goal)
 
-func get_grid_value(loc) -> int:
-	if around_obstacles:
-		var value := _cell_value(_path_start(loc))
-		return value if value > 0 else -9999
-	var tl = _global_to_tile(loc)
-	if tl.x >= 1 and tl.x < djkWidth-1 and tl.y >= 1 and tl.y < djkWidth-1:
-		var pos = tl.x + tl.y * djkWidth
-		return djkPath[pos]
-#		if pos < djkPath.size():
-#			return djkPath[pos]
-#		else:
-#			return -9999
-	else:
-		return -9999
-	
-func find_move(loc) -> Vector2:
-	# Based on DJK grid, go toward a higher value (closer to DJK target)
-	var tl = _global_to_tile(loc)
-	if tl.x >= 1 and tl.x < djkWidth-1 and tl.y >= 1 and tl.y < djkWidth-1:
-		if debugDraw:
-			debugMoves.append(tl)
-			debugOrigins.append(loc)
-		var pos = tl.x + tl.y * djkWidth
-#		var maxmove = djkPath[pos]
-#		var r = djkPath[pos+1]
-#		var b = djkPath[pos+djkWidth]
-#		var l = djkPath[pos-1]
-#		var t = djkPath[pos-djkWidth]
-#		var maxchoice = Vector2(0, 0)
-#		if r > maxmove:
-#			maxmove = r
-#			maxchoice = Vector2(1, 0)
-#		if b > maxmove:
-#			maxmove = b
-#			maxchoice = Vector2(0, 1)
-#		if l > maxmove:
-#			maxmove = l
-#			maxchoice = Vector2(-1, 0)
-#		if t > maxmove:
-#			maxmove = t
-#			maxchoice = Vector2(0, -1)
-#		return maxchoice
-		return djkDirection[pos]
-	else:
-		return Vector2(0, 0)
+func get_grid_value(loc: Vector2) -> int:
+	var value := _cell_value(_path_start(loc))
+	return value if value > 0 else -9999
 
-func _global_to_tile(loc):
-	var tile_loc = ((loc - global_position) / tileWidthf).round()
-	return tile_loc + Vector2(djkSide, djkSide)
-		
 # Shortest way from every tile that has one, however winding
 func _grid_fill():
 	var queue := PackedInt32Array([djkSide + djkSide * djkWidth])
@@ -256,75 +197,6 @@ func _grid_fill():
 			djkPath[near] = value
 			queue.append(near)
 
-func _grid_djk_step(djk_grid, blocking_cells: Array[bool]):
-	var step = 1
-	for x in range(1, djkWidth-1):
-		for y in range(1, djkWidth-1):
-			var pos = x + y * djkWidth
-			if not blocking_cells[pos] and djk_grid[pos] == 0:
-				djk_grid[pos] = max(max(max(djk_grid[pos], djk_grid[pos-1]), djk_grid[pos-djkWidth])-step, 0)
-	
-	for x in range(djkWidth-2, 0, -1):
-		for y in range(djkWidth-2, 0, -1):
-			var pos = x + y * djkWidth
-			if not blocking_cells[pos] and djk_grid[pos] == 0:
-				djk_grid[pos] = max(max(max(djk_grid[pos], djk_grid[pos+1]), djk_grid[pos+djkWidth])-step, 0)
-
-func _grid_ray_center_step(djk_grid, blocking_cell):
-	# var maxd = sqrt(width*height)
-	# widht == height, so...
-	var maxd = float(djkSide) * sqrt(2.0)
-	var rc = 0
-	var ray_blocks = []
-	for i in range(36):
-		ray_blocks.append(false)
-	var astep = 2.0*PI/ray_blocks.size()
-	while rc < maxd:
-		rc += 0.5
-		for a in range(ray_blocks.size()):
-			if not ray_blocks[a]:
-				var af = float(a) * astep
-				var x = sin(af) * rc + djkSide + 0.5
-				var y = cos(af) * rc + djkSide + 0.5
-				var cell_value = int(maxd - rc) + 70
-				var pos = int(x)+int(y)*djkWidth
-				if not blocking_cell.has(Vector2(int(x), int(y))) and \
-				x >= 0 and y >= 0 and \
-				x < djkWidth and y < djkWidth:
-					djk_grid[pos] = cell_value
-				else:
-					ray_blocks[a] = true
-		
-func _grid_make_vectors(djk_grid):
-	for _tr in range(0):
-		for x in range(1, djkWidth-1):
-			for y in range(1, djkWidth-1):
-				var pos = x + y * djkWidth
-				if djk_grid[pos] == 0:
-					continue
-				var r = djk_grid[pos+1]
-				var l = djk_grid[pos-1]
-				var b = djk_grid[pos+djkWidth]
-				var t = djk_grid[pos-djkWidth]
-				var count = int(r>0) * 1 + int(l>0) * 1 + int(b>0) * 1 + int(t>0) * 1
-				djk_grid[pos] = (djk_grid[pos] + r + l + b + t)/(count+1)
-		
-	var vecl = Vector2(-1.0, 0.0)
-	var vecr = Vector2(1.0, 0.0)
-	var vecu = Vector2(0.0, -1.0)
-	var vecd = Vector2(0.0, 1.0)
-		
-	# Create directions
-	for x in range(1, djkWidth-1):
-		for y in range(1, djkWidth-1):
-			var pos = x + y * djkWidth
-			var dir = Vector2.ZERO
-			dir = dir+(djk_grid[pos-1] - djk_grid[pos]) * vecl if (djk_grid[pos-1] > 0) else dir
-			dir = dir+(djk_grid[pos+1] - djk_grid[pos]) * vecr if (djk_grid[pos+1] > 0) else dir
-			dir = dir+(djk_grid[pos-djkWidth] - djk_grid[pos]) * vecu if (djk_grid[pos-djkWidth] > 0) else dir
-			dir = dir+(djk_grid[pos+djkWidth] - djk_grid[pos]) * vecd if (djk_grid[pos+djkWidth] > 0) else dir
-			djkDirection[pos] = dir.normalized()
-		
 func _grid_update_tick():
 	_grid_update_inner({})
 		
@@ -336,8 +208,8 @@ func _grid_update_thread(userdata):
 		OS.delay_msec(200)
 		
 func _grid_update_inner(_userdata):
-	# Update DJK grid for pathfinding calculations. Done on every tick because the
-	# rising water changes the map even when the target stands still.
+	# Update DJK grid for pathfinding calculations. Done on every tick, also
+	# when the target stands still.
 	target_position = target.global_position
 	var target_tile = Vector2i(
 		int(floor((target_position.x - djkTiles[0].global_position.x) / tileWidthf)),
@@ -351,7 +223,6 @@ func _grid_update_inner(_userdata):
 	# Clear previous data without reallocating arrays.
 	for i in range(djkWidth*djkWidth):
 		djkPath[i] = 0
-		djkDirection[i] = Vector2.ZERO
 		blockingCells[i] = false
 		
 	# Calculate blocking locations into a reusable packed bool array instead of a
@@ -371,92 +242,5 @@ func _grid_update_inner(_userdata):
 	# as it eats the first step and can get player stuck on wallgrinding
 	djkPath[djkSide+djkSide*djkWidth] = 99
 	
-	# Render rays from center, mark distance
-#		_grid_ray_center_step(djkPath, blockingCells)
-	
 	# Calculate paths, spread from known positions (non-zero)
-	if around_obstacles:
-		_grid_fill()
-	else:
-		for r in range(3):
-			_grid_djk_step(djkPath, blockingCells)
-		
-	_grid_make_vectors(djkPath)
-
-	queue_redraw()
-
-
-func _get_fmod(iv):
-	# Get tile remainder based on 2D location 
-	var x_off = fmod(iv.x, tileWidthf)
-	if x_off < 0.0:
-		x_off += tileWidthf
-	var y_off = fmod(iv.y, tileWidthf)
-	if y_off < 0.0:
-		y_off += tileWidthf
-	return Vector2(x_off, y_off)
-
-func visible(_x, _y):
-	# Simple visibility test based on smaller numbers
-	# compared to what it would be without obstructing tile(s)
-	# max(abs(x-y), abs(x+y)) is the function for open area 
-	# (max possible values)
-#	var maxnum = djkPath[djkSide+djkSide*djkWidth]
-#	var tnum = djkPath[(x+djkSide)+(y+djkSide)*djkWidth]
-#	return maxnum - max(abs(x-y), abs(x+y)) - 1 > tnum
-	pass
-
-func _draw_sub():
-#	builder_mutex.lock()
-	
-	# Purely for debugging
-	var gpos = self.global_position
-#	var xpos = gpos.x
-#	var ypos = gpos.y
-	
-	var v_off = _get_fmod(gpos)
-	var x_off = v_off.x
-	var y_off = v_off.y
-
-#	var maxnum = djkPath[0+djkSide+(0+djkSide)*djkWidth]
-	for x in range(-djkSide, djkSide+1):
-		for y in range(-djkSide, djkSide+1):
-			var xloc = float(x*tileWidth)
-			var yloc = float(y*tileWidth)
-			var center = Vector2(xloc, yloc)-v_off+Vector2(8.0,8.0)
-#			var pos = x+djkSide+(y+djkSide)*djkWidth
-#			var num = djkPath[pos]
-			# DJK value
-#			draw_string(font, Vector2(xloc+2.0, yloc+12.0)-v_off, str(num), Color.yellow)
-			# DJK direction
-			draw_line(center, center + djkDirection[x+djkSide+(y+djkSide)*djkWidth] * 7.0, Color.GREEN, 2.0)
-
-	# Draw world origin
-	# draw_circle(Vector2(-xpos, -ypos), 3.0, Color.yellow)
-	
-	# Draw grid
-	if true:
-		draw_circle(Vector2(tileWidthf/2, tileWidthf/2)-v_off, 5.0, Color.BLUE)
-		
-		for x in range(-djkSide, djkSide+2):
-			var xloc = float(x*tileWidth)-x_off
-			draw_line(Vector2(xloc, -tileWidth*djkSide-y_off), Vector2(xloc, tileWidth*(djkSide+1)-y_off), Color.RED)
-
-		for y in range(-djkSide, djkSide+2):
-			var yloc = float(y*tileWidth)-y_off
-			draw_line(Vector2(-tileWidth*djkSide-x_off, yloc), Vector2(tileWidth*(djkSide+1)-x_off, yloc), Color.RED)
-
-	# Draw move query origins
-	if false:
-		var tvec = Vector2(djkSide*tileWidth-tileWidthf/2, djkSide*tileWidth-tileWidthf/2)
-		for mq in debugMoves:
-			draw_circle(mq*tileWidth-tvec-v_off, 5.0, Color.YELLOW)
-		for mq in debugOrigins:
-			draw_circle(mq-global_position, 3.0, Color.SIENNA)
-				
-	debugMoves = []
-	debugOrigins = []
-			
-func _draw():
-	if debugDraw:
-		_draw_sub()
+	_grid_fill()
