@@ -54,7 +54,7 @@ Edits to the `.pi/` directory here should be mirrored back to that source projec
 
 ## Exporting
 
-`run.sh` builds and starts the Linux version, `deploy.sh` builds Linux and Web and pushes
+`legacy/run.sh` builds and starts the Linux version, `legacy/deploy.sh` builds Linux and Web and pushes
 them to itch.io with `butler`. Both need the export templates for your Godot version
 (Editor → Manage Export Templates).
 
