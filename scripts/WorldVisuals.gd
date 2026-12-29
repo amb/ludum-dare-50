@@ -51,6 +51,9 @@ var player: Node2D
 var camera: Camera2D
 # Where the player's sprites belong when the player is on a whole pixel
 var playerParts := {}
+# In the UI, but over the player's head wherever that is on the screen
+var hpBar: Control
+var hpBarOffset: Vector2
 # Middles of the rooms, in pixels
 var rooms: Array[Vector2] = []
 
@@ -60,9 +63,12 @@ func _ready():
 	mapSource = get_node(map_source_path)
 	player = get_node(player_path)
 	camera = get_node(camera_path)
-	for part in ["Hero", "Shadow", "PlayerHPbar"]:
+	for part in ["Hero", "Shadow"]:
 		var node := player.get_node(part)
 		playerParts[node] = node.position
+	hpBar = player.hpBar
+	# The scene has it in the right place for a player in the middle of the screen
+	hpBarOffset = Vector2(hpBar.offset_left, hpBar.offset_top)
 	for i in GROUND_PARTS.x * GROUND_PARTS.y - 1:
 		groundParts.append(groundPass.duplicate())
 		add_child(groundParts[-1])
@@ -156,6 +162,7 @@ func _put_player_on_grid() -> void:
 	camera.force_update_scroll()
 	for part in playerParts:
 		part.position = playerParts[part] + spot - player.global_position
+	hpBar.position = (get_viewport().canvas_transform * spot + hpBarOffset).round()
 
 func _place_ground() -> void:
 	var view := get_viewport_rect().size / camera.zoom

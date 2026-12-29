@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bysr7pysbb5vj"]
 
 [ext_resource type="Script" uid="uid://napkcmhbcqxq" path="res://weapons/WeaponData.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://6noo0d5m2jo4" path="res://weapons/textures/missile.png" id="2"]
+[ext_resource type="Texture2D" path="res://weapons/textures/arrow.png" id="2"]
 [ext_resource type="Script" uid="uid://btw2vmh24fk5w" path="res://weapons/WeaponDamageData.gd" id="3"]
 [ext_resource type="Script" uid="uid://dbbebxhm0yfw8" path="res://weapons/MissileWeapon.gd" id="4"]
-[ext_resource type="PackedScene" path="res://effects/embers.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://effects/heat_swirl.tscn" id="6"]
 
 [sub_resource type="Resource" id="WeaponDamageData_missile"]
 script = ExtResource("3")
