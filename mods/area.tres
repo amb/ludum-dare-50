@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = "area"
 description = "Bigger area"
 icon = ExtResource("2")
-increase = 0.1
+increase = 0.15
 max_level = 4

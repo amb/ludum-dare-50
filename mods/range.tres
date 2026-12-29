@@ -8,6 +8,6 @@ script = ExtResource("1")
 id = "range"
 description = "Increase range"
 icon = ExtResource("2")
-increase = 0.1
+increase = 0.25
 max_level = 4
 needs_ranged_weapon = true

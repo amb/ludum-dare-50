@@ -9,6 +9,6 @@ id = "projectiles"
 description = "More projectiles"
 icon = ExtResource("2")
 increase = 1.0
-max_level = 6
+max_level = 5
 value = 0.0
 needs_projectile_weapon = true

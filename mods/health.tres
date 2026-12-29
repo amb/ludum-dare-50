@@ -9,5 +9,5 @@ id = "health"
 description = "Health pickup"
 icon = ExtResource("2")
 increase = 1.0
-max_level = 10
+max_level = 5
 value = 0.0

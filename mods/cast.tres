@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = "cast"
 description = "Lower cast time"
 icon = ExtResource("2")
-increase = 0.1
+increase = 0.15
 max_level = 4
