@@ -5,13 +5,8 @@ extends CPUParticles2D
 ## The share of the sprite's pixels that fly off
 @export_range(0.0, 1.0) var share := 0.6
 
-# Reading a texture is slow, so each one is only read once
-static var images := {}
-
-func use_sprite(sprite: Sprite2D) -> void:
-	if not images.has(sprite.texture):
-		images[sprite.texture] = sprite.texture.get_image()
-	var image: Image = images[sprite.texture]
+# The image has the pixels of the sprite's texture
+func use_sprite(sprite: Sprite2D, image: Image) -> void:
 	var points := PackedVector2Array()
 	var colors := PackedColorArray()
 	for x in image.get_width():

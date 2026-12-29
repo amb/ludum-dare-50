@@ -74,7 +74,7 @@ func _process(delta):
 		if vacuumed:
 			pickupTarget.addExperience(myExp)
 		$Gemsprite.visible = false
-		AudioManager.play("res://audio/gem_pickup.sfxr")
+		AudioManager.play(preload("res://audio/gem_pickup.sfxr"))
 		queue_free()
 	
 

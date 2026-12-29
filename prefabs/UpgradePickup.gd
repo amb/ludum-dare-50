@@ -27,5 +27,5 @@ func _on_icon_draw():
 func _on_body_entered(body):
 	if body.has_method("raiseMaxLevel") and body.stats.health > 0.0:
 		body.raiseMaxLevel(upgrade, amount)
-		AudioManager.play("res://audio/gem_pickup.sfxr")
+		AudioManager.play(preload("res://audio/gem_pickup.sfxr"))
 		queue_free()

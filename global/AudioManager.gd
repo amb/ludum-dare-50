@@ -1,17 +1,29 @@
 extends Node
+# Plays sounds that are the same everywhere, for nodes that may be gone before the
+# sound ends. A sound never overlaps with itself, so many at once don't get louder.
 
-var sound = {}
-var last_played = {}
-var delay = 10
+# In ms. The same sound again sooner than this is left out.
+const SHORTEST_GAP = 10
 
-func play(res):
-	if not sound.has(res):
-		var p = AudioStreamPlayer.new()
-		p.stream = load(res)
-		add_child(p)
-		sound[res] = p
-		last_played[res] = Time.get_ticks_msec() - delay * 2
-		
-	if last_played[res] + delay < Time.get_ticks_msec():
-		sound[res].play()
-		last_played[res] = Time.get_ticks_msec()
+# One player for all sounds. It never stops, because after 3 seconds without any player
+# Godot puts the audio device to sleep on macOS, and waking it up freezes the game.
+var player := AudioStreamPlayer.new()
+var playback: AudioStreamPlaybackPolyphonic
+# AudioStream -> its id in the playback, and when it was last played
+var voices := {}
+var lastPlayed := {}
+
+func _ready():
+	player.stream = AudioStreamPolyphonic.new()
+	add_child(player)
+	player.play()
+	playback = player.get_stream_playback()
+
+func play(sound: AudioStream) -> void:
+	var now := Time.get_ticks_msec()
+	if lastPlayed.has(sound) and now - lastPlayed[sound] <= SHORTEST_GAP:
+		return
+	lastPlayed[sound] = now
+	if voices.has(sound):
+		playback.stop_stream(voices[sound])
+	voices[sound] = playback.play_stream(sound)

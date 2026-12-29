@@ -5,9 +5,16 @@ extends Resource
 
 @export_group("Looks")
 ## Drawn facing right, with the feet on the bottom row
-@export var texture: Texture2D
+@export var texture: Texture2D:
+	set(value):
+		texture = value
+		image = value.get_image() if value else null
 ## Collision radius. Over 7 may not fit through one tile wide gaps.
 @export var radius := 5.0
+
+# The texture's pixels, for effects. Getting them from the graphics card makes the game
+# wait, so it is done when the type is loaded.
+var image: Image
 
 @export_group("Body")
 @export var health := 12.0

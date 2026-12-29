@@ -92,7 +92,7 @@ func _death():
 	ni.position.y = global_position.y
 	get_parent().call_deferred("add_child", ni)
 	
-	AudioManager.play("res://audio/enemy_die.sfxr")
+	AudioManager.play(preload("res://audio/enemy_die.sfxr"))
 	
 	# Delay enough to show some hit animation/flashing
 	await get_tree().create_timer(0.1).timeout
@@ -129,7 +129,7 @@ func _show_effect(scene: PackedScene) -> void:
 	var effect: CPUParticles2D = scene.instantiate()
 	effect.position = $Sprite2D.global_position
 	if effect.has_method("use_sprite"):
-		effect.use_sprite($Sprite2D)
+		effect.use_sprite($Sprite2D, type.image)
 	effect.finished.connect(effect.queue_free)
 	get_parent().add_child(effect)
 	effect.emitting = true
@@ -147,7 +147,7 @@ func takeDamage(amount, weapon_name := ""):
 	if health <= 0.0:
 		_death()
 	else:
-#		AudioManager.play("res://audio/enemy_take_damage.sfxr")
+#		AudioManager.play(preload("res://audio/enemy_take_damage.sfxr"))
 		# Got hit animation
 		await get_tree().create_timer(0.1).timeout
 		$Sprite2D.set_material(null)

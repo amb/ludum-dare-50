@@ -19,5 +19,5 @@ func _on_body_entered(body):
 	if body.has_method("addWeapon") and body.stats.health > 0.0:
 		# Physics objects can't be added while the physics engine is reporting contacts
 		body.addWeapon.call_deferred(weaponName)
-		AudioManager.play("res://audio/gem_pickup.sfxr")
+		AudioManager.play(preload("res://audio/gem_pickup.sfxr"))
 		queue_free()

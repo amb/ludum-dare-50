@@ -17,5 +17,5 @@ func _on_body_entered(body):
 	for gem in gems:
 		gem.vacuum.call_deferred(body)
 	get_tree().call_group("run_recorder", "magnet_used", gems.size())
-	AudioManager.play("res://audio/gem_pickup.sfxr")
+	AudioManager.play(preload("res://audio/gem_pickup.sfxr"))
 	queue_free()
